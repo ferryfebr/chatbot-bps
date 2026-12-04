@@ -1,0 +1,143 @@
+DATA KEPENDUDUKAN KABUPATEN BANGGAI (sumber: BPS Kabupaten Banggai)
+Satuan jumlah penduduk: JIWA.
+
+== TAHUN 2020 ==
+Kabupaten Banggai: 362.275 jiwa
+Jumlah kecamatan: 23
+- Balantak: penduduk 5.966 jiwa; laju 1,12%; porsi 1,65%; kepadatan 30,00 jiwa/km2; rasio JK 104,20
+- Balantak Selatan: penduduk 5.165 jiwa; laju 1,44%; porsi 1,43%; kepadatan 35,00 jiwa/km2; rasio JK 109,00
+- Balantak Utara: penduduk 4.667 jiwa; laju 1,55%; porsi 1,29%; kepadatan 33,00 jiwa/km2; rasio JK 102,60
+- Batui: penduduk 19.486 jiwa; laju 2,75%; porsi 5,38%; kepadatan 18,00 jiwa/km2; rasio JK 110,00
+- Batui Selatan: penduduk 15.560 jiwa; laju 1,87%; porsi 4,30%; kepadatan 47,00 jiwa/km2; rasio JK 107,80
+- Bualemo: penduduk 17.650 jiwa; laju 0,06%; porsi 4,87%; kepadatan 20,00 jiwa/km2; rasio JK 105,30
+- Bunta: penduduk 19.829 jiwa; laju 0,79%; porsi 5,47%; kepadatan 34,00 jiwa/km2; rasio JK 103,70
+- Kintom: penduduk 11.343 jiwa; laju 1,78%; porsi 3,13%; kepadatan 26,00 jiwa/km2; rasio JK 100,20
+- Lamala: penduduk 7.008 jiwa; laju 1,75%; porsi 1,93%; kepadatan 32,00 jiwa/km2; rasio JK 108,30
+- Lobu: penduduk 3.765 jiwa; laju 1,22%; porsi 1,04%; kepadatan 3,00 jiwa/km2; rasio JK 102,30
+- Luwuk: penduduk 34.849 jiwa; laju 0,28%; porsi 9,62%; kepadatan 479,00 jiwa/km2; rasio JK 98,70
+- Luwuk Selatan: penduduk 25.198 jiwa; laju 1,97%; porsi 6,96%; kepadatan 210,00 jiwa/km2; rasio JK 101,00
+- Luwuk Timur: penduduk 12.081 jiwa; laju 1,31%; porsi 3,33%; kepadatan 56,00 jiwa/km2; rasio JK 107,00
+- Luwuk Utara: penduduk 20.073 jiwa; laju 2,60%; porsi 5,54%; kepadatan 82,00 jiwa/km2; rasio JK 100,30
+- Mantoh: penduduk 6.838 jiwa; laju 0,27%; porsi 1,89%; kepadatan 3,00 jiwa/km2; rasio JK 110,30
+- Masama: penduduk 11.585 jiwa; laju 0,94%; porsi 3,20%; kepadatan 50,00 jiwa/km2; rasio JK 104,10
+- Moilong: penduduk 18.636 jiwa; laju 0,45%; porsi 5,14%; kepadatan 85,00 jiwa/km2; rasio JK 103,20
+- Nambo: penduduk 8.548 jiwa; laju 1,12%; porsi 2,36%; kepadatan 50,00 jiwa/km2; rasio JK 101,00
+- Nuhon: penduduk 19.105 jiwa; laju 0,64%; porsi 5,27%; kepadatan 17,00 jiwa/km2; rasio JK 106,30
+- Pagimana: penduduk 23.286 jiwa; laju 0,70%; porsi 6,43%; kepadatan 24,00 jiwa/km2; rasio JK 105,10
+- Simpang Raya: penduduk 14.357 jiwa; laju 0,53%; porsi 3,96%; kepadatan 59,00 jiwa/km2; rasio JK 109,30
+- Toili: penduduk 34.420 jiwa; laju 1,01%; porsi 9,50%; kepadatan 45,00 jiwa/km2; rasio JK 105,80
+- Toili Barat: penduduk 22.860 jiwa; laju 0,96%; porsi 6,31%; kepadatan 23,00 jiwa/km2; rasio JK 106,90
+
+== TAHUN 2022 ==
+Kabupaten Banggai: 370.971 jiwa
+Jumlah kecamatan: 23
+- Balantak: penduduk 6.107 jiwa; laju 1,28%; porsi 1,65%; kepadatan 31,00 jiwa/km2; rasio JK 103,70
+- Balantak Selatan: penduduk 5.321 jiwa; laju 1,60%; porsi 1,43%; kepadatan 36,00 jiwa/km2; rasio JK 108,30
+- Balantak Utara: penduduk 4.819 jiwa; laju 1,71%; porsi 1,30%; kepadatan 34,00 jiwa/km2; rasio JK 102,60
+- Batui: penduduk 20.597 jiwa; laju 2,91%; porsi 5,55%; kepadatan 19,00 jiwa/km2; rasio JK 110,70
+- Batui Selatan: penduduk 16.167 jiwa; laju 2,03%; porsi 4,36%; kepadatan 49,00 jiwa/km2; rasio JK 107,30
+- Bualemo: penduduk 17.694 jiwa; laju 0,23%; porsi 4,77%; kepadatan 21,00 jiwa/km2; rasio JK 104,60
+- Bunta: penduduk 20.169 jiwa; laju 0,96%; porsi 5,44%; kepadatan 35,00 jiwa/km2; rasio JK 102,90
+- Kintom: penduduk 11.765 jiwa; laju 1,94%; porsi 3,17%; kepadatan 27,00 jiwa/km2; rasio JK 100,00
+- Lamala: penduduk 7.264 jiwa; laju 1,91%; porsi 1,96%; kepadatan 33,00 jiwa/km2; rasio JK 108,50
+- Lobu: penduduk 3.862 jiwa; laju 1,39%; porsi 1,04%; kepadatan 28,00 jiwa/km2; rasio JK 101,90
+- Luwuk: penduduk 35.085 jiwa; laju 0,44%; porsi 9,46%; kepadatan 482,00 jiwa/km2; rasio JK 98,30
+- Luwuk Selatan: penduduk 26.233 jiwa; laju 2,13%; porsi 7,07%; kepadatan 219,00 jiwa/km2; rasio JK 100,20
+- Luwuk Timur: penduduk 12.415 jiwa; laju 1,47%; porsi 3,35%; kepadatan 57,00 jiwa/km2; rasio JK 106,10
+- Luwuk Utara: penduduk 21.157 jiwa; laju 2,77%; porsi 5,70%; kepadatan 86,00 jiwa/km2; rasio JK 99,30
+- Mantoh: penduduk 6.883 jiwa; laju 0,42%; porsi 1,86%; kepadatan 30,00 jiwa/km2; rasio JK 110,30
+- Masama: penduduk 11.818 jiwa; laju 1,10%; porsi 3,19%; kepadatan 51,00 jiwa/km2; rasio JK 103,40
+- Moilong: penduduk 18.828 jiwa; laju 0,16%; porsi 5,08%; kepadatan 85,00 jiwa/km2; rasio JK 101,90
+- Nambo: penduduk 8.750 jiwa; laju 1,27%; porsi 2,36%; kepadatan 52,00 jiwa/km2; rasio JK 101,00
+- Nuhon: penduduk 19.374 jiwa; laju 0,80%; porsi 5,22%; kepadatan 18,00 jiwa/km2; rasio JK 105,60
+- Pagimana: penduduk 23.644 jiwa; laju 0,87%; porsi 6,37%; kepadatan 25,00 jiwa/km2; rasio JK 104,80
+- Simpang Raya: penduduk 14.528 jiwa; laju 0,69%; porsi 3,92%; kepadatan 60,00 jiwa/km2; rasio JK 109,00
+- Toili: penduduk 35.161 jiwa; laju 1,17%; porsi 9,48%; kepadatan 46,00 jiwa/km2; rasio JK 104,70
+- Toili Barat: penduduk 23.330 jiwa; laju 1,12%; porsi 6,29%; kepadatan 23,00 jiwa/km2; rasio JK 105,80
+
+== TAHUN 2023 ==
+Kabupaten Banggai: 373.700 jiwa
+Jumlah kecamatan: 23
+- Balantak: penduduk 6.200 jiwa; laju 1,38%; porsi 1,65%; kepadatan 31,00 jiwa/km2; rasio JK 103,80
+- Balantak Selatan: penduduk 5.400 jiwa; laju 1,84%; porsi 1,44%; kepadatan 37,00 jiwa/km2; rasio JK 108,30
+- Balantak Utara: penduduk 4.900 jiwa; laju 1,98%; porsi 1,30%; kepadatan 34,00 jiwa/km2; rasio JK 103,00
+- Batui: penduduk 21.100 jiwa; laju 3,59%; porsi 5,64%; kepadatan 20,00 jiwa/km2; rasio JK 111,50
+- Batui Selatan: penduduk 16.400 jiwa; laju 2,42%; porsi 4,39%; kepadatan 50,00 jiwa/km2; rasio JK 107,50
+- Bualemo: penduduk 17.600 jiwa; porsi 4,72%; kepadatan 20,00 jiwa/km2; rasio JK 104,70
+- Bunta: penduduk 20.200 jiwa; laju 0,98%; porsi 5,42%; kepadatan 35,00 jiwa/km2; rasio JK 102,90
+- Kintom: penduduk 11.900 jiwa; laju 2,29%; porsi 3,19%; kepadatan 28,00 jiwa/km2; rasio JK 100,20
+- Lamala: penduduk 7.400 jiwa; laju 2,25%; porsi 1,97%; kepadatan 33,00 jiwa/km2; rasio JK 109,00
+- Lobu: penduduk 3.900 jiwa; laju 1,53%; porsi 1,04%; kepadatan 28,00 jiwa/km2; rasio JK 102,10
+- Luwuk: penduduk 35.000 jiwa; laju 0,28%; porsi 9,38%; kepadatan 481,00 jiwa/km2; rasio JK 98,50
+- Luwuk Selatan: penduduk 26.600 jiwa; laju 2,55%; porsi 7,13%; kepadatan 222,00 jiwa/km2; rasio JK 100,10
+- Luwuk Timur: penduduk 12.500 jiwa; laju 1,67%; porsi 3,35%; kepadatan 58,00 jiwa/km2; rasio JK 106,00
+- Luwuk Utara: penduduk 21.600 jiwa; laju 3,40%; porsi 5,79%; kepadatan 88,00 jiwa/km2; rasio JK 99,20
+- Mantoh: penduduk 6.900 jiwa; laju 0,27%; porsi 1,84%; kepadatan 30,00 jiwa/km2; rasio JK 110,70
+- Masama: penduduk 11.900 jiwa; laju 1,17%; porsi 3,18%; kepadatan 51,00 jiwa/km2; rasio JK 103,40
+- Moilong: penduduk 18.800 jiwa; laju 0,52%; porsi 5,04%; kepadatan 85,00 jiwa/km2; rasio JK 101,60
+- Nambo: penduduk 8.800 jiwa; laju 1,39%; porsi 2,36%; kepadatan 52,00 jiwa/km2; rasio JK 101,30
+- Nuhon: penduduk 19.400 jiwa; laju 0,77%; porsi 5,20%; kepadatan 18,00 jiwa/km2; rasio JK 105,70
+- Pagimana: penduduk 23.700 jiwa; laju 0,86%; porsi 6,35%; kepadatan 25,00 jiwa/km2; rasio JK 105,00
+- Simpang Raya: penduduk 14.500 jiwa; laju 0,63%; porsi 3,89%; kepadatan 60,00 jiwa/km2; rasio JK 109,30
+- Toili: penduduk 35.400 jiwa; laju 1,27%; porsi 9,47%; kepadatan 46,00 jiwa/km2; rasio JK 104,60
+- Toili Barat: penduduk 23.500 jiwa; laju 1,19%; porsi 6,28%; kepadatan 24,00 jiwa/km2; rasio JK 105,50
+
+== TAHUN 2024 ==
+Kabupaten Banggai: 377.600 jiwa
+Jumlah kecamatan: 23
+- Balantak: penduduk 6.200 jiwa; laju 1,37%; porsi 1,65%; kepadatan 32,00 jiwa/km2
+- Balantak Selatan: penduduk 5.500 jiwa; laju 1,81%; porsi 1,44%; kepadatan 37,00 jiwa/km2
+- Balantak Utara: penduduk 5.000 jiwa; laju 1,95%; porsi 1,31%; kepadatan 34,00 jiwa/km2
+- Batui: penduduk 21.600 jiwa; laju 3,55%; porsi 5,73%; kepadatan 20,00 jiwa/km2
+- Batui Selatan: penduduk 16.700 jiwa; laju 2,36%; porsi 4,42%; kepadatan 51,00 jiwa/km2
+- Bualemo: penduduk 17.600 jiwa; laju -0,05%; porsi 4,67%; kepadatan 20,00 jiwa/km2
+- Bunta: penduduk 20.400 jiwa; laju 0,92%; porsi 5,40%; kepadatan 35,00 jiwa/km2
+- Kintom: penduduk 12.100 jiwa; laju 2,24%; porsi 3,21%; kepadatan 28,00 jiwa/km2
+- Lamala: penduduk 7.500 jiwa; laju 2,20%; porsi 1,98%; kepadatan 34,00 jiwa/km2
+- Lobu: penduduk 3.900 jiwa; laju 1,48%; porsi 1,04%; kepadatan 28,00 jiwa/km2
+- Luwuk: penduduk 35.100 jiwa; laju 0,24%; porsi 9,30%; kepadatan 482,00 jiwa/km2
+- Luwuk Selatan: penduduk 27.100 jiwa; laju 2,50%; porsi 7,19%; kepadatan 227,00 jiwa/km2
+- Luwuk Timur: penduduk 12.700 jiwa; laju 1,62%; porsi 3,36%; kepadatan 59,00 jiwa/km2
+- Luwuk Utara: penduduk 22.200 jiwa; laju 3,35%; porsi 5,87%; kepadatan 90,00 jiwa/km2
+- Mantoh: penduduk 6.900 jiwa; laju 0,23%; porsi 1,82%; kepadatan 30,00 jiwa/km2
+- Masama: penduduk 12.000 jiwa; laju 1,12%; porsi 3,17%; kepadatan 52,00 jiwa/km2
+- Moilong: penduduk 18.900 jiwa; laju 0,47%; porsi 5,01%; kepadatan 86,00 jiwa/km2
+- Nambo: penduduk 8.900 jiwa; laju 1,36%; porsi 2,36%; kepadatan 52,00 jiwa/km2
+- Nuhon: penduduk 19.500 jiwa; laju 0,72%; porsi 5,17%; kepadatan 18,00 jiwa/km2
+- Pagimana: penduduk 23.900 jiwa; laju 0,80%; porsi 6,32%; kepadatan 25,00 jiwa/km2
+- Simpang Raya: penduduk 14.600 jiwa; laju 0,58%; porsi 3,87%; kepadatan 60,00 jiwa/km2
+- Toili: penduduk 35.700 jiwa; laju 1,21%; porsi 9,45%; kepadatan 47,00 jiwa/km2
+- Toili Barat: penduduk 23.700 jiwa; laju 1,16%; porsi 6,27%; kepadatan 24,00 jiwa/km2
+
+== TAHUN 2025 ==
+Kabupaten Banggai: 382.009 jiwa, laju pertumbuhan 1,11%
+Jumlah kecamatan: 24
+- Balantak: penduduk 6.181 jiwa; laju 0,62%; porsi 1,62%; kepadatan 31,46 jiwa/km2; rasio JK 108,85
+- Balantak Selatan: penduduk 5.596 jiwa; laju 0,58%; porsi 1,46%; kepadatan 38,20 jiwa/km2; rasio JK 98,00
+- Balantak Utara: penduduk 5.205 jiwa; laju 0,77%; porsi 1,36%; kepadatan 36,25 jiwa/km2; rasio JK 104,16
+- Batui: penduduk 19.207 jiwa; laju 0,26%; porsi 5,03%; kepadatan 18,08 jiwa/km2; rasio JK 106,41
+- Batui Selatan: penduduk 15.635 jiwa; laju 1,35%; porsi 4,09%; kepadatan 47,67 jiwa/km2; rasio JK 102,46
+- Bualemo: penduduk 18.486 jiwa; laju -7,39%; porsi 4,84%; kepadatan 21,45 jiwa/km2; rasio JK 105,75
+- Bunta: penduduk 20.279 jiwa; laju 1,25%; porsi 5,31%; kepadatan 35,02 jiwa/km2; rasio JK 103,00
+- Kintom: penduduk 11.979 jiwa; laju 0,18%; porsi 3,14%; kepadatan 27,94 jiwa/km2; rasio JK 101,68
+- Lamala: penduduk 7.433 jiwa; laju 0,87%; porsi 1,95%; kepadatan 33,69 jiwa/km2; rasio JK 99,81
+- Lobu: penduduk 4.161 jiwa; laju -0,43%; porsi 1,09%; kepadatan 30,06 jiwa/km2; rasio JK 109,59
+- Luwuk: penduduk 33.293 jiwa; laju 0,60%; porsi 8,72%; kepadatan 457,20 jiwa/km2; rasio JK 104,73
+- Luwuk Selatan: penduduk 25.591 jiwa; laju 2,36%; porsi 6,70%; kepadatan 85,33 jiwa/km2; rasio JK 102,42
+- Luwuk Timur: penduduk 13.721 jiwa; laju 1,64%; porsi 3,59%; kepadatan 63,44 jiwa/km2; rasio JK 106,31
+- Luwuk Utara: penduduk 20.998 jiwa; laju 1,00%; porsi 5,50%; kepadatan 213,61 jiwa/km2; rasio JK 106,76
+- Mantoh: penduduk 7.343 jiwa; laju 1,77%; porsi 1,92%; kepadatan 32,49 jiwa/km2; rasio JK 100,57
+- Masama: penduduk 12.587 jiwa; laju 0,57%; porsi 3,29%; kepadatan 54,34 jiwa/km2; rasio JK 99,57
+- Moilong: penduduk 20.374 jiwa; laju 1,06%; porsi 5,33%; kepadatan 92,47 jiwa/km2; rasio JK 98,66
+- Nambo: penduduk 9.122 jiwa; laju 0,74%; porsi 2,39%; kepadatan 53,75 jiwa/km2; rasio JK 105,48
+- Nuhon: penduduk 20.475 jiwa; laju 2,69%; porsi 5,36%; kepadatan 18,50 jiwa/km2; rasio JK 102,96
+- Pagimana: penduduk 26.520 jiwa; laju 8,10%; porsi 6,94%; kepadatan 27,70 jiwa/km2; rasio JK 103,07
+- Simpang Raya: penduduk 15.018 jiwa; laju -1,02%; porsi 3,93%; kepadatan 61,63 jiwa/km2; rasio JK 103,42
+- Toili: penduduk 21.914 jiwa; laju -41,22%; porsi 5,74%; kepadatan 34,70 jiwa/km2; rasio JK 104,16
+- Toili Barat: penduduk 24.844 jiwa; laju 1,01%; porsi 6,50%; kepadatan 25,00 jiwa/km2; rasio JK 103,58
+- Toili Jaya: penduduk 16.047 jiwa; porsi 4,20%; kepadatan 122,45 jiwa/km2; rasio JK 98,54
+
+CATATAN PENTING:
+- Tahun 2025: Kecamatan Toili Jaya baru dimekarkan dari Toili, sehingga jumlah kecamatan menjadi 24. Laju pertumbuhan Toili (2025) terlihat negatif tajam karena sebagian wilayahnya menjadi Toili Jaya; ini bukan penurunan populasi sesungguhnya.
+- Rasio jenis kelamin tahun 2024 tidak tersedia pada sumber (data rusak), jangan diisi.
+- Sumber: BPS Kabupaten Banggai (banggaikab.bps.go.id). Data 2025 bersumber dari Dinas Kependudukan dan Pencatatan Sipil Kab. Banggai.

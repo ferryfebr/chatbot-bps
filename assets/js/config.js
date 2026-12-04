@@ -1,27 +1,32 @@
-/* ============================================================
-   SAPA BPS — konfigurasi
-   Ubah nilai di bawah sesuai setelan n8n Anda.
-   Lihat README-CHATBOT.md untuk cara mendapatkannya.
-   ============================================================ */
 window.SAPA_CONFIG = {
-  // URL webhook n8n (mode Production = /webhook/... , mode Test = /webhook-test/...)
   webhookUrl: 'http://localhost:5678/webhook/sapa-bps',
-
-  // Timeout permintaan (ms). LLM kadang lambat -> beri ruang.
   timeoutMs: 60000,
-
-  // Kunci localStorage untuk menyimpan riwayat percakapan.
-  storageKey: 'sapa-bps-history-v1',
-
-  // Sapaan awal (boleh kosong -> tidak ditampilkan).
-  greeting: 'Selamat datang di SAPA BPS. Ada yang bisa saya bantu terkait data statistik?',
-
-  // Tombol pertanyaan cepat.
-  suggestions: [
-    'Unduh publikasi',
-    'Data kependudukan',
-    'Inflasi',
-    'Sensus penduduk',
-    'Kontak BPS'
+  storageKey: 'sista-chat-v1',
+  greeting: 'Halo! Saya SISTA, asisten statistik BPS Kabupaten Banggai. Ada data atau layanan yang bisa saya bantu?',
+  quickPrompts: [
+    {
+      label: 'Cari data penduduk',
+      hint: 'Jumlah & sebaran',
+      prompt: 'Berapa jumlah penduduk Kabupaten Banggai tahun terbaru?',
+      icon: 'users'
+    },
+    {
+      label: 'Inflasi Banggai',
+      hint: 'Indikator bulanan',
+      prompt: 'Berapa inflasi Kabupaten Banggai terbaru?',
+      icon: 'trend'
+    },
+    {
+      label: 'Kemiskinan',
+      hint: 'Garis kemiskinan',
+      prompt: 'Bagaimana kondisi kemiskinan Kabupaten Banggai terbaru?',
+      icon: 'heart'
+    },
+    {
+      label: 'PDRB',
+      hint: 'Ekonomi wilayah',
+      prompt: 'Berapa PDRB Kabupaten Banggai terbaru?',
+      icon: 'chart'
+    }
   ]
 };
