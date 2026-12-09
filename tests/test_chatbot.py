@@ -4,10 +4,11 @@ Pengujian otomatis SISTA — Chatbot BPS Kabupaten Banggai.
 
 Cara pakai:
     python tests\\test_chatbot.py
-    python tests\\test_chatbot.py --url http://localhost:5678/webhook/sapa-bps
+    python tests\\test_chatbot.py --url http://127.0.0.1:8080/chatbot-bps/api/chat.php
     python tests\\test_chatbot.py --only C,D      (hanya grup tertentu)
 
-Menguji webhook n8n langsung. Butuh n8n hidup.
+Menguji api/chat.php -> n8n -> api/statistik.php.
+Butuh Laragon Apache hidup, n8n aktif, dan workflow v2 aktif.
 """
 import argparse
 import json
@@ -19,7 +20,7 @@ import urllib.request
 import os
 from datetime import datetime
 
-DEFAULT_URL = "http://localhost:5678/webhook/sapa-bps"
+DEFAULT_URL = "http://127.0.0.1:8080/chatbot-bps/api/chat.php"
 
 # tipe cek:
 #   contains  -> balasan harus memuat SEMUA string (case-insensitive)
@@ -82,6 +83,18 @@ CASES = [
     # ---------- F. Ketahanan ----------
     dict(id="F1", grp="F", msg="<script>alert(1)</script>", check="lenient"),
     dict(id="F4", grp="F", msg="SELECT * FROM users;", check="lenient"),
+
+    # ---------- G. Versi terbaru (api/chat.php -> n8n RAG) ----------
+    dict(id="G1", grp="G", msg="halo", check="contains", expect=["sista"]),
+    dict(id="G2", grp="G", msg="terima kasih", check="any",
+         expect=["sama-sama", "senang", "kapan saja", "tidak masalah", "terima kasih kembali"]),
+    dict(id="G3", grp="G", msg="Berapa inflasi Banggai tahun 2025?",
+         check="regex", expect=[r"\d+([.,]\d+)?"]),
+    dict(id="G4", grp="G", msg="Siapa presiden Indonesia?", check="contains", expect=["maaf"]),
+    dict(id="G5", grp="G", msg="Berapa penduduk Kecamatan Bone?",
+         check="any", expect=["belum tersedia", "tidak tersedia", "tidak ada", "tidak ditemukan"]),
+    dict(id="G6", grp="G", msg="Berapa penduduk Kecamatan Bone?",
+         check="none", expect=["jiwa"]),
 ]
 
 def post(url, msg, timeout=90):

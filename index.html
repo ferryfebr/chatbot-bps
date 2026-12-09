@@ -1,223 +1,229 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="SISTA — Asisten statistik BPS Kabupaten Banggai. Tanyakan data kependudukan, inflasi, kemiskinan, PDRB, dan layanan statistik lainnya." />
-  <meta name="theme-color" content="#FFF7EE" />
-  <title>SISTA — Asisten Statistik BPS Banggai</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%23F97316'/%3E%3Cpath d='M13 15.5h22a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H24l-7 5v-5h-4a4 4 0 0 1-4-4v-11a4 4 0 0 1 4-4Z' fill='%23FFF7EE'/%3E%3Crect x='16' y='26' width='4' height='7' rx='2' fill='%23FB923C'/%3E%3Crect x='22' y='22' width='4' height='11' rx='2' fill='%23F97316'/%3E%3Crect x='28' y='18' width='4' height='15' rx='2' fill='%23EA580C'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/css/style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="description" content="SISTA — Asisten statistik BPS Kabupaten Banggai. Tanyakan data kependudukan, inflasi, kemiskinan, PDRB, dan layanan statistik lainnya.">
+  <meta name="theme-color" content="#FF540C">
+  <title>SISTA — Asisten Statistik BPS Kabupaten Banggai</title>
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/sista/variables.css">
+  <link rel="stylesheet" href="assets/css/sista/layout.css">
+  <link rel="stylesheet" href="assets/css/sista/components.css">
+  <link rel="stylesheet" href="assets/css/sista/integration.css">
 </head>
 <body data-theme="light">
   <div class="app" id="app">
-    <aside class="desktop-sidebar" aria-label="Navigasi percakapan">
-      <div class="sidebar-brand">
-        <span class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 48 48">
-            <rect width="48" height="48" rx="14" fill="#F97316" />
-            <path d="M13 15.5h22a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H24l-7 5v-5h-4a4 4 0 0 1-4-4v-11a4 4 0 0 1 4-4Z" fill="#FFF7EE" />
-            <rect x="16" y="26" width="4" height="7" rx="2" fill="#FB923C" />
-            <rect x="22" y="22" width="4" height="11" rx="2" fill="#F97316" />
-            <rect x="28" y="18" width="4" height="15" rx="2" fill="#EA580C" />
-          </svg>
-        </span>
-        <div class="brand-copy">
-          <strong>SISTA</strong>
-          <small>Asisten Statistik BPS Banggai</small>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi dan riwayat percakapan">
+      <header class="sidebar__brand">
+        <div class="sidebar__avatar">
+          <img class="sidebar__avatar-img" src="assets/maskot-kepala.png" alt="Logo SISTA" width="56" height="56">
         </div>
-      </div>
-      <button class="sidebar-new" id="desktopNewChatBtn" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
-        <span>Percakapan baru</span>
-      </button>
-      <div class="sidebar-section-head">
-        <span>Riwayat</span>
-        <button class="sidebar-clear" id="desktopClearAllBtn" type="button" aria-label="Hapus semua riwayat" title="Hapus semua riwayat">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7m-8 0 .8 12.5h8.4L17 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <div class="sidebar__brand-text">
+          <p class="sidebar__name">SISTA</p>
+          <p class="sidebar__tagline">Asisten Statistik BPS Banggai</p>
+        </div>
+        <button type="button" class="sidebar-clear" id="desktopClearAllBtn" aria-label="Hapus semua riwayat" title="Hapus semua riwayat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M9 7V4.5h6V7m-8 0 .8 12.5h8.4L17 7M10 11v5M14 11v5"/>
+          </svg>
         </button>
-      </div>
-      <div class="sidebar-history" id="desktopHistoryList"></div>
-      <div class="sidebar-foot">
-        <button class="sidebar-settings" id="desktopSettingsBtn" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9" /><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4L9.6 5a7.6 7.6 0 0 0-2.6 1.5l-2.4-1-2 3.5 2 1.5a7.8 7.8 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5-2-1.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
-          <span>Pengaturan</span>
+        <button type="button" class="sidebar__close" id="sidebar-close" aria-label="Tutup riwayat percakapan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </header>
+
+      <button type="button" class="sidebar__new-chat" id="desktopNewChatBtn">Percakapan Baru</button>
+
+      <nav class="sidebar__history" aria-label="Riwayat percakapan">
+        <div class="history" id="desktopHistoryList"></div>
+      </nav>
+
+      <footer class="sidebar__footer">
+        <button type="button" class="sidebar__settings" id="desktopSettingsBtn" aria-label="Pengaturan">
+          <svg class="sidebar__settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
         </button>
         <p class="sidebar-note">Sumber data: BPS Kabupaten Banggai</p>
-      </div>
+      </footer>
     </aside>
 
-    <header class="app-header">
-      <div class="brand">
-        <span class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 48 48">
-            <rect width="48" height="48" rx="14" fill="#F97316" />
-            <path d="M13 15.5h22a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H24l-7 5v-5h-4a4 4 0 0 1-4-4v-11a4 4 0 0 1 4-4Z" fill="#FFF7EE" />
-            <rect x="16" y="26" width="4" height="7" rx="2" fill="#FB923C" />
-            <rect x="22" y="22" width="4" height="11" rx="2" fill="#F97316" />
-            <rect x="28" y="18" width="4" height="15" rx="2" fill="#EA580C" />
-          </svg>
-        </span>
-        <div class="brand-copy">
-          <strong>SISTA</strong>
-          <small>Asisten Statistik BPS Banggai</small>
+    <main class="main app-main" id="appMain">
+      <header class="topbar">
+        <div class="topbar__lead">
+          <button type="button" class="topbar__menu" id="sidebar-toggle" aria-label="Buka riwayat percakapan" aria-controls="sidebar" aria-expanded="false">
+            <svg class="topbar__menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <h1 class="topbar__title" id="desktopHeading">Beranda</h1>
         </div>
-      </div>
-      <div class="desktop-heading">
-        <strong id="desktopHeading">Beranda</strong>
-        <span><i class="status-dot"></i> SISTA siap membantu</span>
-      </div>
-      <div class="header-actions">
-        <button class="header-btn" id="newChatBtn" type="button" aria-label="Percakapan baru">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+        <div class="status-pill" aria-label="SISTA siap membantu">
+          <span class="status-pill__dot" aria-hidden="true"></span>
+          <span aria-hidden="true">SISTA siap membantu</span>
+        </div>
+        <button type="button" class="topbar__new-chat" id="newChatBtn" aria-label="Percakapan baru">
+          <svg class="topbar__new-chat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M4 20h4L19.6 8.4a2.8 2.8 0 0 0-4-4L4 16v4Z"/>
+            <path d="m13.6 6.4 4 4"/>
+          </svg>
           <span>New Chat</span>
         </button>
-        <button class="icon-btn" id="historyBtn" type="button" aria-label="Riwayat percakapan" title="Riwayat">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /><path d="M3.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /><path d="M12 7.5V12l3 1.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Pengaturan" title="Pengaturan">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9" /><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4L9.6 5a7.6 7.6 0 0 0-2.6 1.5l-2.4-1-2 3.5 2 1.5a7.8 7.8 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5-2-1.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
-        </button>
-      </div>      
-    </header>
+      </header>
 
-    <main class="app-main" id="appMain">
-      <section class="home-view" id="homeView">
-        <div class="home-hero">
-          <div class="mascot" aria-hidden="true">
-          <svg viewBox="0 0 220 200">
-            <defs>
-              <linearGradient id="robotBody" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#FDBA74" />
-                <stop offset="1" stop-color="#F97316" />
-              </linearGradient>
-              <linearGradient id="robotHead" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#FFD7B5" />
-                <stop offset="1" stop-color="#FDBA74" />
-              </linearGradient>
-            </defs>
-            <circle cx="110" cy="100" r="92" fill="#FFE8D6" />
-            <ellipse cx="110" cy="178" rx="56" ry="10" fill="#F5D3B8" opacity=".75" />
-            <path d="M110 44v-10" stroke="#F97316" stroke-width="6" stroke-linecap="round" />
-            <circle cx="110" cy="28" r="9" fill="#F97316" />
-            <circle cx="110" cy="28" r="3.5" fill="#FFF7EE" />
-            <rect x="62" y="50" width="96" height="80" rx="29" fill="url(#robotHead)" stroke="#EA580C" stroke-width="3" />
-            <rect x="76" y="65" width="68" height="50" rx="18" fill="#FFF7EE" />
-            <circle cx="96" cy="87" r="6" fill="#3B2A1D" />
-            <circle cx="124" cy="87" r="6" fill="#3B2A1D" />
-            <circle cx="98" cy="85" r="2" fill="#FFFFFF" />
-            <circle cx="126" cy="85" r="2" fill="#FFFFFF" />
-            <path d="M99 101c4.5 5 17.5 5 22 0" fill="none" stroke="#F97316" stroke-width="3" stroke-linecap="round" />
-            <rect x="48" y="78" width="16" height="28" rx="8" fill="#EA580C" />
-            <rect x="156" y="78" width="16" height="28" rx="8" fill="#EA580C" />
-            <rect x="78" y="134" width="64" height="42" rx="18" fill="url(#robotBody)" stroke="#EA580C" stroke-width="3" />
-            <rect x="98" y="148" width="24" height="12" rx="6" fill="#FFF7EE" opacity=".92" />
-            <rect x="60" y="141" width="16" height="30" rx="8" fill="#FDBA74" stroke="#EA580C" stroke-width="3" />
-            <rect x="144" y="141" width="16" height="30" rx="8" fill="#FDBA74" stroke="#EA580C" stroke-width="3" />
-            <path d="M42 58l4 8 8 4-8 4-4 8-4-8-8-4 8-4 4-8Z" fill="#F97316" opacity=".55" />
-            <path d="M181 48l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6Z" fill="#FB923C" opacity=".7" />
-            <circle cx="184" cy="118" r="5" fill="#F97316" opacity=".45" />
-            <circle cx="37" cy="128" r="4" fill="#FB923C" opacity=".55" />
-          </svg>
+      <section class="home home-view" id="homeView">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero__media hero__media--fallback">
+            <div class="hero__mascot-stage" id="sista-mascot" role="img" aria-label="Maskot SISTA" aria-hidden="true"></div>
+            <svg class="hero__mascot hero__mascot--fallback" viewBox="0 0 200 200" role="img" aria-label="Maskot SISTA" focusable="false">
+              <ellipse class="mascot__shadow" cx="100" cy="188" rx="58" ry="9"/>
+              <rect class="mascot__stem" x="96" y="16" width="8" height="24" rx="4"/>
+              <circle class="mascot__accent" cx="100" cy="12" r="9"/>
+              <rect class="mascot__accent" x="34" y="70" width="12" height="28" rx="6"/>
+              <rect class="mascot__accent" x="154" y="70" width="12" height="28" rx="6"/>
+              <rect class="mascot__head" x="38" y="132" width="26" height="44" rx="10"/>
+              <rect class="mascot__head" x="136" y="132" width="26" height="44" rx="10"/>
+              <rect class="mascot__head" x="46" y="34" width="108" height="88" rx="34"/>
+              <rect class="mascot__highlight" x="60" y="42" width="80" height="18" rx="9"/>
+              <rect class="mascot__visor" x="62" y="58" width="76" height="42" rx="21"/>
+              <circle class="mascot__eye" cx="84" cy="79" r="6"/>
+              <circle class="mascot__eye" cx="116" cy="79" r="6"/>
+              <rect class="mascot__accent" x="90" y="90" width="20" height="5" rx="2.5"/>
+              <rect class="mascot__body" x="58" y="126" width="84" height="58" rx="26"/>
+              <circle class="mascot__ring" cx="100" cy="152" r="18"/>
+              <circle class="mascot__accent" cx="100" cy="152" r="9"/>
+            </svg>
           </div>
-          <div class="home-copy">
-            <span class="home-eyebrow">Asisten Statistik BPS Banggai</span>
-            <h1>Halo, saya <span>SISTA</span></h1>
-            <p class="home-lead">Asisten statistik BPS Kabupaten Banggai. Tanyakan data kependudukan, inflasi, kemiskinan, PDRB, dan layanan statistik lainnya.</p>
+          <div class="hero__text">
+            <h2 class="hero__title" id="hero-title">Halo, saya <span class="hero__brand">SISTA</span>!</h2>
+            <p class="hero__desc">Asisten statistik BPS Kabupaten Banggai. Tanyakan data kependudukan, inflasi, kemiskinan, PDRB, dan layanan statistik lainnya.</p>
           </div>
-        </div>
-        <div class="quick-grid" id="quickGrid" aria-label="Pertanyaan cepat"></div>
-        <div class="resume-card" id="resumeCard" hidden>
-          <span class="resume-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /><path d="M3.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /><path d="M12 7.5V12l3 1.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </span>
-          <div class="resume-info">
-            <small>Lanjutkan percakapan</small>
-            <strong id="resumeTitle"></strong>
-            <span id="resumeTime"></span>
+        </section>
+
+        <section class="quick-access" id="quickGrid" aria-label="Akses cepat topik statistik"></section>
+
+        <section class="card continue-card" id="resumeCard" hidden>
+          <div class="continue-card__info">
+            <span class="continue-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15 14"/>
+              </svg>
+            </span>
+            <div class="continue-card__text">
+              <p class="continue-card__title" id="resumeTitle"></p>
+              <p class="continue-card__time" id="resumeTime"></p>
+            </div>
           </div>
-          <button class="resume-btn" id="resumeBtn" type="button">Lanjutkan</button>
-        </div>
+          <button type="button" class="continue-card__btn" id="resumeBtn">
+            Lanjutkan
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </section>
+
         <p class="home-foot">Sumber data: BPS Kabupaten Banggai</p>
       </section>
 
       <section class="chat-view" id="chatView" hidden>
         <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Percakapan dengan SISTA"></div>
       </section>
-    </main>
 
-    <footer class="composer">
-      <form id="chatForm" autocomplete="off">
-        <button class="mic-btn" id="micBtn" type="button" aria-label="Tanya dengan suara" title="Tanya dengan suara">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>
+      <form class="chat" id="chatForm" autocomplete="off">
+        <button type="button" class="mic-btn" id="micBtn" aria-label="Tanya dengan suara" title="Tanya dengan suara">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/>
+          </svg>
         </button>
-        <div class="input-wrap">
-          <textarea id="chatInput" rows="1" maxlength="600" placeholder="Tulis pertanyaan Anda..." aria-label="Pesan untuk SISTA"></textarea>
-        </div>
-        <button class="send-btn" id="sendBtn" type="submit" aria-label="Kirim pesan">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 16-8-5.5 16-3.2-6.3L4 12Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" /><path d="M11.3 13.7 20 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>
+        <textarea class="chat__input" id="chatInput" name="message" rows="1" maxlength="500" placeholder="Tulis pertanyaan Anda..." aria-label="Tulis pertanyaan Anda" autocomplete="off"></textarea>
+        <button type="submit" class="chat__send" id="sendBtn" aria-label="Kirim pertanyaan">
+          <svg class="chat__send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
         </button>
       </form>
-      <p class="composer-note">Jawaban bersifat informasi umum. Data resmi: bps.go.id</p>
-    </footer>
+    </main>
 
-    <aside class="desktop-aside" aria-label="Informasi SISTA">
-      <section class="aside-card aside-card--accent">
-        <span class="aside-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M7 15h3v-4H7zm5 0h3V8h-3zm5 0h3V6h-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </span>
-        <h3>Data statistik resmi</h3>
-        <p>Data kependudukan, inflasi, kemiskinan, dan PDRB Kabupaten Banggai tersedia dalam percakapan SISTA.</p>
-        <a class="aside-link" href="https://banggaikab.bps.go.id" target="_blank" rel="noopener noreferrer">
-          Buka situs BPS
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </a>
+    <aside class="right-panel" aria-label="Informasi dan bantuan">
+      <section class="info-card">
+        <h2 class="info-card__title">
+          <svg class="info-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+          <span>Data Statistik Resmi</span>
+        </h2>
+        <p class="info-card__body">Seluruh angka dan indikator merujuk pada publikasi resmi Badan Pusat Statistik Kabupaten Banggai.</p>
       </section>
-      <section class="aside-card">
-        <h3>Tips bertanya</h3>
-        <ul class="aside-list">
-          <li>Sebutkan data dan tahun, misalnya “penduduk 2025”.</li>
-          <li>Sebutkan kecamatan jika ingin angka per wilayah.</li>
-          <li>Satu pertanyaan per pesan agar jawaban lebih fokus.</li>
+
+      <section class="info-card">
+        <h2 class="info-card__title">
+          <svg class="info-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18h6"/>
+            <path d="M10 22h4"/>
+            <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+          </svg>
+          <span>Tips Bertanya</span>
+        </h2>
+        <ul class="tips">
+          <li class="tips__item">Berapa jumlah penduduk Kecamatan Luwuk Selatan tahun 2024?</li>
+          <li class="tips__item">Bandingkan tingkat kemiskinan Banggai tahun 2022 dan 2023.</li>
+          <li class="tips__item">Apa komoditas penyumbang inflasi tertinggi bulan lalu?</li>
         </ul>
       </section>
-      <section class="aside-card">
-        <h3>Butuh bantuan petugas?</h3>
-        <p>Untuk layanan tatap muka, kunjungi PST BPS Kabupaten Banggai pada jam kerja.</p>
-      </section>
-      <p class="aside-foot">SISTA • Asisten virtual BPS Kabupaten Banggai</p>
-    </aside>
 
-    <div class="overlay" id="historyOverlay" hidden>
-      <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
-        <div class="drawer-head">
-          <h2 id="historyTitle">Riwayat Percakapan</h2>
-          <button class="icon-btn" id="historyClose" type="button" aria-label="Tutup riwayat">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-          </button>
-        </div>
-        <div class="drawer-body">
-          <button class="drawer-new" id="drawerNewChat" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
-            Percakapan baru
-          </button>
-          <div id="historyList"></div>
-        </div>
-        <div class="drawer-foot">
-          <button class="danger-btn" id="clearAllBtn" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7m-8 0 .8 12.5h8.4L17 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            Hapus semua riwayat
-          </button>
-        </div>
-      </aside>
-    </div>
+      <section class="info-card">
+        <h2 class="info-card__title">
+          <svg class="info-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 14v-2a8 8 0 0 1 16 0v2"/>
+            <rect x="2" y="14" width="4" height="6" rx="2"/>
+            <rect x="18" y="14" width="4" height="6" rx="2"/>
+          </svg>
+          <span>Butuh Bantuan Petugas?</span>
+        </h2>
+        <p class="info-card__body">Untuk konsultasi data khusus atau permohonan tabel mikro, hubungi Pelayanan Statistik Terpadu (PST) BPS Kabupaten Banggai.</p>
+        <a class="info-card__whatsapp" href="#" aria-label="Hubungi petugas melalui WhatsApp">
+          <svg class="info-card__whatsapp-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+          </svg>
+          <span>Whatsapp</span>
+        </a>
+        <a class="info-card__email" id="pst-email" href="mailto:bps7202@bps.go.id">
+          <svg class="info-card__email-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <polyline points="22 6 12 13 2 6"/>
+          </svg>
+          <span>bps7202@bps.go.id</span>
+        </a>
+      </section>
+    </aside>
 
     <div class="overlay modal-overlay" id="settingsOverlay" hidden>
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
         <div class="modal-head">
           <h2 id="settingsTitle">Pengaturan</h2>
           <button class="icon-btn" id="settingsClose" type="button" aria-label="Tutup pengaturan">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"/>
+            </svg>
           </button>
         </div>
         <label class="setting-row">
@@ -226,12 +232,14 @@
             <small>Nyaman untuk malam hari</small>
           </span>
           <span class="switch">
-            <input type="checkbox" id="themeToggle" />
+            <input type="checkbox" id="themeToggle">
             <span></span>
           </span>
         </label>
-        <button class="danger-btn danger-btn--wide" id="clearHistoryBtn" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7m-8 0 .8 12.5h8.4L17 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <button class="danger-btn" id="clearHistoryBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M9 7V4.5h6V7m-8 0 .8 12.5h8.4L17 7M10 11v5M14 11v5"/>
+          </svg>
           Hapus semua riwayat
         </button>
         <div class="about">
@@ -246,5 +254,9 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/chat.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/vendor/three.min.js" defer></script>
+  <script src="assets/maskot/sista-mascot.js" defer></script>
+  <script src="assets/js/mascot.js" defer></script>
 </body>
 </html>

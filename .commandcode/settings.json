@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(powershell -NoProfile -Command \"try { $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:8080/chatbot-bps/' -TimeoutSec 5; 'STATUS=' + $r.StatusCode } catch { 'DOWN: ' + $_.Exception.Message }\")",
+      "powershell",
+      "Shell(dir:*)",
+      "Shell(where chrome 2>nul where msedge 2>nul if exist \"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" echo PF_CHROME if exist \"C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe\" echo PF86_CHROME if exist \"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\" echo PF86_EDGE)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

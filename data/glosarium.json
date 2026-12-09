@@ -1,0 +1,218 @@
+{
+    "versi": 1,
+    "istilah": [
+        {
+            "id": "inflasi",
+            "istilah": "Inflasi",
+            "alias": [
+                "kenaikan harga"
+            ],
+            "kata_kunci": [],
+            "definisi": "Kenaikan harga barang dan jasa secara umum dan terus-menerus dalam suatu periode.",
+            "sumber": "BPS - Publikasi Inflasi",
+            "status": "approved"
+        },
+        {
+            "id": "ihk",
+            "istilah": "Indeks Harga Konsumen",
+            "alias": [
+                "ihk"
+            ],
+            "definisi": "Indeks yang mengukur perubahan harga sekelompok barang dan jasa yang dikonsumsi rumah tangga dari waktu ke waktu.",
+            "sumber": "BPS - Publikasi Inflasi",
+            "status": "approved"
+        },
+        {
+            "id": "ipm",
+            "istilah": "Indeks Pembangunan Manusia",
+            "alias": [
+                "ipm",
+                "pembangunan manusia"
+            ],
+            "kata_kunci": [
+                "tujuan ipm",
+                "ipm untuk apa",
+                "ipm mengukur apa"
+            ],
+            "definisi": "IPM bertujuan untuk mengukur capaian pembangunan manusia melalui kesehatan, pendidikan, dan standar hidup layak.",
+            "sumber": "BPS - Publikasi IPM",
+            "status": "approved"
+        },
+        {
+            "id": "tpt",
+            "istilah": "Tingkat Pengangguran Terbuka",
+            "alias": [
+                "tpt",
+                "pengangguran terbuka"
+            ],
+            "definisi": "Persentase penduduk usia kerja yang termasuk pengangguran terhadap total angkatan kerja.",
+            "sumber": "BPS - Publikasi Ketenagakerjaan",
+            "status": "approved"
+        },
+        {
+            "id": "kemiskinan",
+            "istilah": "Kemiskinan",
+            "alias": [
+                "kemiskinan"
+            ],
+            "definisi": "Kondisi ketika penduduk tidak mampu memenuhi kebutuhan dasar makanan dan non-makanan yang layak.",
+            "sumber": "BPS - Publikasi Kemiskinan",
+            "status": "approved"
+        },
+        {
+            "id": "penduduk-miskin",
+            "istilah": "Penduduk Miskin",
+            "alias": [
+                "penduduk miskin"
+            ],
+            "definisi": "Penduduk yang pengeluaran per kapita per bulan berada di bawah Garis Kemiskinan.",
+            "sumber": "BPS - Publikasi Kemiskinan",
+            "status": "approved"
+        },
+        {
+            "id": "garis-kemiskinan",
+            "istilah": "Garis Kemiskinan",
+            "alias": [
+                "garis kemiskinan"
+            ],
+            "definisi": "Batas minimum pengeluaran per kapita per bulan untuk memenuhi kebutuhan makanan dan non-makanan yang layak.",
+            "sumber": "BPS - Publikasi Kemiskinan",
+            "status": "approved"
+        },
+        {
+            "id": "p1",
+            "istilah": "Indeks Kedalaman Kemiskinan",
+            "alias": [
+                "p1",
+                "indeks kedalaman kemiskinan"
+            ],
+            "definisi": "Indeks yang mengukur rata-rata kesenjangan pengeluaran penduduk miskin terhadap Garis Kemiskinan.",
+            "sumber": "BPS - Publikasi Kemiskinan",
+            "status": "approved"
+        },
+        {
+            "id": "p2",
+            "istilah": "Indeks Keparahan Kemiskinan",
+            "alias": [
+                "p2",
+                "indeks keparahan kemiskinan"
+            ],
+            "definisi": "Indeks yang mengukur ketimpangan pengeluaran di antara penduduk miskin.",
+            "sumber": "BPS - Publikasi Kemiskinan",
+            "status": "approved"
+        },
+        {
+            "id": "pdrb",
+            "istilah": "PDRB",
+            "alias": [
+                "produk domestik regional bruto",
+                "pdrb"
+            ],
+            "definisi": "Nilai total barang dan jasa yang diproduksi di suatu wilayah dalam periode tertentu.",
+            "sumber": "BPS - Publikasi PDRB",
+            "status": "approved"
+        },
+        {
+            "id": "laju-pertumbuhan-penduduk",
+            "istilah": "Laju Pertumbuhan Penduduk",
+            "alias": [
+                "laju pertumbuhan penduduk"
+            ],
+            "definisi": "Persentase perubahan jumlah penduduk dalam periode tertentu dibandingkan periode sebelumnya.",
+            "sumber": "BPS - Publikasi Kependudukan",
+            "status": "approved"
+        },
+        {
+            "id": "kepadatan-penduduk",
+            "istilah": "Kepadatan Penduduk",
+            "alias": [
+                "kepadatan penduduk"
+            ],
+            "definisi": "Jumlah penduduk per kilometer persegi suatu wilayah.",
+            "sumber": "BPS - Publikasi Kependudukan",
+            "status": "approved"
+        },
+        {
+            "id": "rasio-jenis-kelamin",
+            "istilah": "Rasio Jenis Kelamin",
+            "alias": [
+                "rasio jenis kelamin",
+                "sex ratio"
+            ],
+            "definisi": "Jumlah penduduk laki-laki per 100 penduduk perempuan.",
+            "sumber": "BPS - Publikasi Kependudukan",
+            "status": "approved"
+        },
+        {
+            "id": "inflasi-yoy",
+            "istilah": "Inflasi Year on Year",
+            "alias": [
+                "y-on-y",
+                "yoy",
+                "inflasi yoy",
+                "inflasi y-on-y"
+            ],
+            "definisi": "Persentase perubahan IHK pada suatu bulan dibandingkan bulan yang sama tahun sebelumnya.",
+            "sumber": "BPS - Publikasi Inflasi",
+            "status": "approved"
+        },
+        {
+            "id": "inflasi-mtm",
+            "istilah": "Inflasi Month to Month",
+            "alias": [
+                "m-to-m",
+                "mtm",
+                "inflasi mtm",
+                "inflasi m-to-m"
+            ],
+            "definisi": "Persentase perubahan IHK pada suatu bulan dibandingkan bulan sebelumnya.",
+            "sumber": "BPS - Publikasi Inflasi",
+            "status": "approved"
+        },
+        {
+            "id": "inflasi-ytd",
+            "istilah": "Inflasi Year to Date",
+            "alias": [
+                "y-to-d",
+                "ytd",
+                "inflasi ytd",
+                "inflasi y-to-d"
+            ],
+            "definisi": "Persentase perubahan IHK dari awal tahun sampai bulan tertentu dibandingkan akhir tahun sebelumnya.",
+            "sumber": "BPS - Publikasi Inflasi",
+            "status": "approved"
+        },
+        {
+            "id": "andil-inflasi",
+            "istilah": "Andil Inflasi",
+            "alias": [
+                "andil",
+                "andil inflasi"
+            ],
+            "definisi": "Kontribusi suatu komoditas atau kelompok terhadap tingkat inflasi.",
+            "sumber": "BPS - Publikasi Inflasi",
+            "status": "approved"
+        },
+        {
+            "id": "uji",
+            "istilah": "istilah uji",
+            "alias": [],
+            "definisi": "Ini adalah definisi uji.",
+            "sumber": "uji internal",
+            "status": "approved"
+        },
+        {
+            "id": "gini-ratio",
+            "istilah": "Gini Ratio",
+            "alias": [
+                "gini ratio",
+                "rasio gini",
+                "ratio gini",
+                "gini"
+            ],
+            "definisi": "Ukuran ketimpangan distribusi pengeluaran penduduk yang berkisar 0 sampai 1. Semakin tinggi nilainya, semakin besar ketimpangan.",
+            "sumber": "BPS - Publikasi Ketimpangan Pengeluaran Penduduk",
+            "status": "approved"
+        }
+    ]
+}

@@ -1,5 +1,24 @@
 # SAPA BPS — Panduan Frontend & Bot WhatsApp (n8n)
 
+## Cara menjalankan (versi terbaru)
+
+1. Jalankan **Laragon -> Start All**. Port web bisa 80 atau 8080 sesuai konfigurasi; di mesin ini web berjalan di `http://127.0.0.1:8080/chatbot-bps/` (nginx). Jangan pakai `php -S`.
+2. Pastikan n8n hidup, lalu import workflow v2 sekali saja:
+   `n8n.cmd import:workflow --input="C:\laragon\www\chatbot-bps\n8n\workflow-statistik-rag-sista-v2.json"`
+3. Buka n8n, pilih credential Google Gemini di node **Google Gemini Chat Model**, lalu **Publish/Active**.
+4. Jalankan:
+   `powershell -ExecutionPolicy Bypass -File C:\laragon\www\chatbot-bps\start-server.ps1`
+   Script memakai port **8080** secara default. Jika web server di port 80:
+   `... -WebPort 80`.
+5. Salin URL `https://...trycloudflare.com` dari jendela **TunnelWeb**.
+6. Buka URL tunnel, lalu tes pertanyaan (mis. “Berapa inflasi Banggai tahun 2025?”).
+7. Alur: browser -> `api/chat.php` -> n8n -> `api/statistik.php`. Satu tunnel saja.
+8. URL trycloudflare berubah tiap restart; semua mati bila laptop dimatikan.
+
+> **Keamanan server:** `.htaccess` hanya berlaku di Apache. Jika memakai nginx,
+> blokir akses langsung ke `data/`, `storage/`, `n8n/`, `scripts/`, `tests/`,
+> `Kependudukan/`, serta ekstensi `.json`, `.bak`, `.log`, `.csv`, `.md`, `.ps1`.
+
 Frontend sekarang berupa **website chatbot SISTA mandiri**: halaman chat penuh yang
 memanggil webhook n8n dan menampilkan jawaban langsung di browser.
 
@@ -100,7 +119,7 @@ Cara import:
 Uji cepat mode webhook (tanpa WhatsApp):
 
 ```powershell
-python tests\test_chatbot.py --url http://localhost:5678/webhook/sapa-bps
+python tests\test_chatbot.py --url http://127.0.0.1:8080/chatbot-bps/api/chat.php
 ```
 
 Data kependudukan 2020-2025 sudah ditanam di system prompt `AI Agent`.
@@ -129,6 +148,10 @@ Perbarui prompt bila CSV berubah.
 | `assets/js/config.js` | **Satu-satunya file yang perlu Anda ubah.** `webhookUrl`, sapaan, dan kartu pertanyaan cepat. |
 | `assets/js/chat.js` | Kirim pesan ke webhook n8n, render jawaban/sumber, riwayat multi-sesi di localStorage, sidebar desktop, mic, tema. |
 | `n8n/workflow-webhook-sista.json` | Workflow n8n siap import untuk mode website. |
+| `n8n/workflow-statistik-rag-sista.json` | Workflow n8n dengan grounding data statistik dari folder `Kependudukan`. |
+| `scripts/build_statistik_dataset.py` | Mengubah XLSX/XLS/CSV/PDF menjadi `data/statistik.json`. |
+| `data/statistik.json` | Knowledge base statistik yang dibaca API retrieval. |
+| `api/statistik.php` | Retrieval data relevan berdasarkan pertanyaan pengguna. |
 | `n8n/workflow-whatsapp-sista.json` | Workflow n8n referensi untuk mode WhatsApp. |
 
 Alur website mandiri:
@@ -149,6 +172,57 @@ Tata letak responsif:
 - **Mobile (<768px)**: tampilan chat satu kolom seperti sebelumnya.
 - **Tablet (768-1179px)**: kartu aplikasi lebih lebar, hero dua kolom, tanpa sidebar.
 - **Desktop (>=1180px)**: sidebar riwayat, area chat, dan panel informasi tiga kolom.
+
+### 1.1 Grounding data statistik
+
+Model tetap Gemini yang sama. Data dari folder `Kependudukan` tidak dibaca langsung oleh LLM,
+tetapi diubah menjadi knowledge base lalu diambil sesuai pertanyaan.
+
+Urutan menjalankan:
+
+```powershell
+# 1. Bangun ulang knowledge base dari semua XLSX/XLS/CSV/PDF
+python scripts\build_statistik_dataset.py
+
+# 2. Jalankan website + API retrieval
+php -S 127.0.0.1:8080 -t C:\laragon\www\chatbot-bps
+
+# 3. Jalankan n8n
+$env:N8N_CORS_ALLOWED_ORIGINS='*'
+n8n.cmd start
+```
+
+Tes retrieval:
+
+```powershell
+Invoke-RestMethod "http://127.0.0.1:8080/chatbot-bps/api/statistik.php?q=Berapa%20inflasi%202025%3F"
+python tests\test_statistik_retrieval.py
+```
+
+Catatan kualitas data yang sudah ditandai otomatis:
+
+- P1 kemiskinan 2024 pada file sumber berisi `515334` dan tidak valid; jangan dipakai.
+- Rasio jenis kelamin 2024 pada file penduduk berisi `1`/`1,1` dan tidak wajar; jangan dipakai.
+- Tabel PDRB dari PDF perlu verifikasi manual jika posisi angka tidak jelas.
+- Beberapa kolom November-Desember 2025 pada file inflasi terlihat menduplikasi Januari-Februari; verifikasi sebelum memakai angka bulanan 2025.
+
+Di n8n:
+
+1. Import `n8n/workflow-statistik-rag-sista.json`.
+2. Buka node **Google Gemini Chat Model**.
+3. Pilih credential Google Gemini yang sudah ada.
+4. Pastikan node Gemini tersambung ke **AI Agent** pada input **Model**.
+5. Simpan, lalu aktifkan workflow.
+6. Webhook workflow ini: `/webhook/sapa-bps-rag`.
+
+Kalau ingin memakai path lama `/webhook/sapa-bps`, nonaktifkan workflow lama terlebih dahulu,
+lalu ubah path webhook workflow baru.
+
+Setiap kali isi folder `Kependudukan` berubah, jalankan ulang:
+
+```powershell
+python scripts\build_statistik_dataset.py
+```
 
 ---
 
@@ -221,21 +295,22 @@ Ganti model di node **Google Gemini Chat Model** (field `Model`). Kalau model er
 
 ## 4. Mengisi config.js (mode website mandiri)
 
-Buka `assets/js/config.js`, isi URL webhook n8n:
+Buka `assets/js/config.js`. Untuk mode website mandiri, `webhookUrl` diarahkan ke
+proxy PHP lokal, bukan langsung ke n8n:
 
 ```js
-webhookUrl: 'http://localhost:5678/webhook/sapa-bps',
+webhookUrl: 'api/chat.php',
 timeoutMs: 60000,
 storageKey: 'sista-chat-v1',
 ```
 
-Saat produksi, ganti `webhookUrl` dengan domain n8n tetap, misalnya
-`https://n8n.domain-anda.go.id/webhook/sapa-bps`. Jika web dan n8n berbeda origin,
-izinkan CORS di n8n (`N8N_CORS_ALLOWED_ORIGINS`).
+`api/chat.php` yang meneruskan permintaan ke n8n di `http://127.0.0.1:5678/webhook/sapa-bps-rag`.
+Saat produksi, ganti `webhookUrl` dengan URL publik `api/chat.php`, misalnya
+`https://domain-anda.go.id/chatbot-bps/api/chat.php`.
 
 `greeting` dan `quickPrompts` mengatur sapaan awal serta empat kartu pertanyaan di beranda.
 Kartu `Cari data penduduk`, `Inflasi Banggai`, `Kemiskinan`, dan `PDRB` langsung mengirim
-pertanyaan ke webhook.
+pertanyaan ke `api/chat.php`.
 
 ---
 
@@ -254,11 +329,11 @@ Frontend statis + n8n tetap di laptop, dinamis diakses publik via Cloudflare Tun
 2. **Manual (4 terminal)** — semua boleh di PowerShell / CMD / Terminal VS Code.
    - Terminal 1 (PowerShell/CMD), web frontend:
      ```
-     php -S 127.0.0.1:8000 -t "C:\laragon\www\chatbot-bps"
+     php -S 127.0.0.1:8080 -t "C:\laragon\www\chatbot-bps"
      ```
    - Terminal 2, tunnel web:
      ```
-     & "$env:USERPROFILE\cloudflared.exe" tunnel --url http://127.0.0.1:8000
+     & "$env:USERPROFILE\cloudflared.exe" tunnel --url http://127.0.0.1:8080
      ```
      Catat URL `https://xxxx.trycloudflare.com` -> ini link untuk dibagikan.
    - Terminal 3, n8n:
@@ -323,10 +398,10 @@ Frontend tidak tergantung pada pilihan ini. Selama node mengembalikan `reply`, U
 ## 7. Fitur frontend yang sudah aktif
 
 - Aplikasi chat SISTA standalone, mobile-first, dengan bingkai HP di desktop.
-- Beranda dengan maskot, sapaan, dan empat kartu pertanyaan cepat.
+- Beranda dengan maskot, sapaan, dan lima kartu pertanyaan cepat.
 - Kirim pesan via Enter / tombol kirim, typing indicator, dan kartu sumber resmi.
 - Riwayat multi-percakapan di localStorage: New Chat, lanjutkan percakapan, buka/hapus riwayat.
-- Tombol mikrofon (Web Speech API, bahasa Indonesia) bila didukung browser.
+- Tombol mikrofon (Web Speech API, bahasa Indonesia) di Chrome/Edge terbaru; izinkan akses mikrofon saat diminta. Jika browser memblokir, gunakan HTTPS/`localhost`.
 - Pengaturan: tema terang/gelap dan hapus semua riwayat.
 - Render aman: HTML di-escape, hanya tautan `http/https` diterima.
 - Jika webhook gagal/timeout, muncul pesan kendala koneksi tanpa menyimpan pesan error ke riwayat.

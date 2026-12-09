@@ -1,7 +1,8 @@
 window.SAPA_CONFIG = {
-  webhookUrl: 'http://localhost:5678/webhook/sapa-bps',
+  webhookUrl: 'api/chat.php',
   timeoutMs: 60000,
   storageKey: 'sista-chat-v1',
+  historyTtlDays: 5,
   greeting: 'Halo! Saya SISTA, asisten statistik BPS Kabupaten Banggai. Ada data atau layanan yang bisa saya bantu?',
   quickPrompts: [
     {
@@ -27,6 +28,12 @@ window.SAPA_CONFIG = {
       hint: 'Ekonomi wilayah',
       prompt: 'Berapa PDRB Kabupaten Banggai terbaru?',
       icon: 'chart'
+    },
+    {
+      label: 'IPM Banggai',
+      hint: 'Pembangunan manusia',
+      prompt: 'Berapa IPM Kabupaten Banggai terbaru?',
+      icon: 'award'
     }
   ]
 };

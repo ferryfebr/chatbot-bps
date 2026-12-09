@@ -5,6 +5,9 @@
   var webhookUrl = CFG.webhookUrl || '';
   var timeoutMs = CFG.timeoutMs || 60000;
   var storageKey = CFG.storageKey || 'sista-chat-v1';
+  var historyTtlDays = Number(CFG.historyTtlDays) || 5;
+  if (historyTtlDays < 1) historyTtlDays = 5;
+  var historyTtlMs = historyTtlDays * 24 * 60 * 60 * 1000;
   var greeting = CFG.greeting || '';
   var quickPrompts = normalizeQuick(CFG.quickPrompts);
 
@@ -45,9 +48,12 @@
   var state = {
     store: { activeId: '', sessions: [] },
     busy: false,
-    toastTimer: null,
+toastTimer: null,
     listening: false,
-    recognition: null
+    recognition: null,
+    voiceBase: '',
+    voiceFinal: '',
+    voiceError: ''
   };
 
   var ICONS = {
@@ -55,6 +61,7 @@
     trend: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3.5-4 3 2.5L20 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     chart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15h3v-4H7zm5 0h3V8h-3zm5 0h3V6h-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    award: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 12.8 8 21l4-2.4 4 2.4-1.2-8.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7m-8 0 .8 12.5h8.4L17 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
@@ -64,14 +71,15 @@
   var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 12.5 4 4L17 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 16.5 9-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/></svg>';
 
   function normalizeQuick(list) {
-    var fallback = [
+var fallback = [
       { label: 'Cari data penduduk', hint: 'Jumlah & sebaran', prompt: 'Berapa jumlah penduduk Kabupaten Banggai tahun terbaru?', icon: 'users' },
       { label: 'Inflasi Banggai', hint: 'Indikator bulanan', prompt: 'Berapa inflasi Kabupaten Banggai terbaru?', icon: 'trend' },
       { label: 'Kemiskinan', hint: 'Garis kemiskinan', prompt: 'Bagaimana kondisi kemiskinan Kabupaten Banggai terbaru?', icon: 'heart' },
-      { label: 'PDRB', hint: 'Ekonomi wilayah', prompt: 'Berapa PDRB Kabupaten Banggai terbaru?', icon: 'chart' }
+      { label: 'PDRB', hint: 'Ekonomi wilayah', prompt: 'Berapa PDRB Kabupaten Banggai terbaru?', icon: 'chart' },
+      { label: 'IPM Banggai', hint: 'Pembangunan manusia', prompt: 'Berapa IPM Kabupaten Banggai terbaru?', icon: 'award' }
     ];
     if (!Array.isArray(list) || !list.length) return fallback;
-    var icons = ['users', 'trend', 'heart', 'chart'];
+    var icons = ['users', 'trend', 'heart', 'chart', 'award'];
     var output = list.map(function (item, index) {
       if (typeof item === 'string') {
         return { label: item, hint: '', prompt: item, icon: icons[index % icons.length] };
@@ -182,20 +190,22 @@
       return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
     });
     return out;
-  }
+}
 
   function normalizeSources(raw) {
     if (!raw) return [];
     var arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
     return arr.map(function (source) {
       if (typeof source === 'string') {
-        var url = safeUrl(source);
-        return url ? { title: url, url: url } : null;
+        var sourceText = String(source || '').trim();
+        if (!sourceText) return null;
+        return { title: sourceText, url: safeUrl(sourceText) };
       }
       if (source && typeof source === 'object') {
         var sourceUrl = safeUrl(source.url || source.link);
-        var title = source.title || source.name || source.label || sourceUrl;
-        return sourceUrl ? { title: title, url: sourceUrl } : null;
+        var title = source.title || source.name || source.label || source.file || source.sheet || sourceUrl;
+        if (!title && !sourceUrl) return null;
+        return { title: String(title || sourceUrl), url: sourceUrl };
       }
       return null;
     }).filter(Boolean);
@@ -272,14 +282,21 @@
         messages: messages
       };
     });
+var cutoff = now() - historyTtlMs;
     return {
       activeId: data.activeId ? String(data.activeId) : '',
-      sessions: sessions
+      sessions: sessions.filter(function (session) {
+        return session.updatedAt >= cutoff;
+      })
     };
   }
 
   function saveStore() {
     try {
+      var cutoff = now() - historyTtlMs;
+      state.store.sessions = state.store.sessions.filter(function (session) {
+        return session.updatedAt >= cutoff;
+      });
       state.store.sessions.forEach(function (session) {
         if (session.messages.length > 120) {
           session.messages = session.messages.slice(-120);
@@ -289,7 +306,10 @@
         return b.updatedAt - a.updatedAt;
       });
       if (state.store.sessions.length > 30) {
-        state.store.sessions = state.store.sessions.slice(0, 30);
+state.store.sessions = state.store.sessions.slice(0, 30);
+      }
+      if (!getActive() && state.store.sessions.length) {
+        state.store.activeId = state.store.sessions[0].id;
       }
       localStorage.setItem(storageKey, JSON.stringify(state.store));
     } catch (error) {
@@ -483,7 +503,8 @@
   }
 
   function scrollBottom() {
-    appMain.scrollTop = appMain.scrollHeight;
+    var scroller = chatView && !chatView.hidden ? chatView : homeView;
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
   }
 
   function addBotMessage(text, sources, timestamp) {
@@ -496,7 +517,11 @@
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
         '<span>Sumber resmi</span></div>';
       list.forEach(function (source) {
-        sourcesHtml += '<a href="' + escapeHtml(source.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(source.title) + '</a>';
+        if (source.url) {
+          sourcesHtml += '<a href="' + escapeHtml(source.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(source.title) + '</a>';
+        } else {
+          sourcesHtml += '<span class="source-item">' + escapeHtml(source.title) + '</span>';
+        }
       });
       sourcesHtml += '</div>';
     }
@@ -547,7 +572,7 @@
     if (desktopHeading) desktopHeading.textContent = 'Beranda';
     renderResume();
     renderHistory();
-    appMain.scrollTop = 0;
+    homeView.scrollTop = 0;
   }
 
   function showChat(session) {
@@ -719,9 +744,20 @@
       }),
       signal: controller ? controller.signal : undefined
     })
-      .then(function (response) {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
+.then(function (response) {
+        if (response.ok) return response.json();
+        return response.json().catch(function () {
+          return null;
+        }).then(function (data) {
+          var errorReply = pickReply(data);
+          if (errorReply) {
+            var err = new Error('HTTP ' + response.status);
+            err.reply = errorReply;
+            err.sources = normalizeSources(pickSources(data));
+            throw err;
+          }
+          throw new Error('HTTP ' + response.status);
+        });
       })
       .then(function (data) {
         typing.remove();
@@ -742,14 +778,18 @@
         renderResume();
         renderHistory();
       })
-      .catch(function (error) {
+.catch(function (error) {
         typing.remove();
-        var errorMessage = error && error.name === 'AbortError'
-          ? 'Permintaan melebihi batas waktu. Silakan coba lagi.'
-          : 'Maaf, terjadi kendala koneksi ke server. Coba lagi beberapa saat lagi.';
+        var serverReply = error && error.reply ? String(error.reply) : '';
+        var errorMessage = serverReply
+          ? serverReply
+          : (error && error.name === 'AbortError'
+            ? 'Permintaan melebihi batas waktu. Silakan coba lagi.'
+            : 'Maaf, terjadi kendala koneksi ke server. Coba lagi beberapa saat lagi.');
+        var errorSources = serverReply && error && error.sources ? error.sources : [];
         var active = getActive();
         if (active && active.id === session.id && !chatView.hidden) {
-          addBotMessage(errorMessage, [], now());
+          addBotMessage(errorMessage, errorSources, now());
         } else {
           toast(errorMessage);
         }
@@ -795,53 +835,92 @@
     }, 2600);
   }
 
-  function initSpeech() {
+function initSpeech() {
     if (!micBtn) return;
     var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) {
       micBtn.addEventListener('click', function () {
-        toast('Fitur suara belum didukung browser ini.');
+        toast('Browser ini belum mendukung pengenalan suara. Gunakan Chrome atau Edge terbaru.');
       });
       return;
     }
     var recognition = new Recognition();
     recognition.lang = 'id-ID';
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.continuous = false;
     recognition.maxAlternatives = 1;
     state.recognition = recognition;
+    state.voiceBase = '';
+    state.voiceFinal = '';
+    state.voiceError = '';
+
+    function setListening(value) {
+      state.listening = value;
+      micBtn.classList.toggle('is-recording', value);
+      micBtn.setAttribute('aria-label', value ? 'Hentikan perekaman' : 'Tanya dengan suara');
+      micBtn.setAttribute('aria-pressed', value ? 'true' : 'false');
+    }
+
+    function secureContextMessage() {
+      return 'Mic memerlukan HTTPS atau localhost. Buka lewat https://... atau http://127.0.0.1:8080/chatbot-bps/.';
+    }
 
     recognition.onstart = function () {
-      state.listening = true;
-      micBtn.classList.add('is-recording');
-      micBtn.setAttribute('aria-label', 'Hentikan perekaman');
+      setListening(true);
+      toast('Mendengarkan... Silakan bicara.');
     };
     recognition.onend = function () {
-      state.listening = false;
-      micBtn.classList.remove('is-recording');
-      micBtn.setAttribute('aria-label', 'Tanya dengan suara');
+      setListening(false);
+      if (!state.voiceError && state.voiceFinal) {
+        toast('Suara dikenali. Periksa teks lalu kirim.');
+        if (chatInput) chatInput.focus({ preventScroll: true });
+      }
+      state.voiceError = '';
     };
     recognition.onerror = function (event) {
-      state.listening = false;
-      micBtn.classList.remove('is-recording');
-      if (event && event.error === 'not-allowed') {
-        toast('Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.');
-      } else if (event && event.error === 'no-speech') {
+      var code = event && event.error ? event.error : '';
+      state.voiceError = code;
+      setListening(false);
+      if (code === 'aborted') return;
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        toast(window.isSecureContext === false ? secureContextMessage() : 'Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan browser.');
+      } else if (code === 'audio-capture') {
+        toast('Mikrofon tidak ditemukan. Pastikan perangkat mikrofon terpasang.');
+      } else if (code === 'network') {
+        toast('Layanan pengenalan suara tidak dapat dihubungi. Periksa koneksi internet.');
+      } else if (code === 'no-speech') {
         toast('Tidak ada suara terdeteksi. Coba lagi.');
       } else {
         toast('Perekaman suara gagal. Coba lagi.');
       }
     };
     recognition.onresult = function (event) {
-      var transcript = '';
-      for (var i = event.resultIndex; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
+      var finalText = '';
+      var interimText = '';
+      for (var i = 0; i < event.results.length; i++) {
+        var result = event.results[i];
+        if (!result || !result[0]) continue;
+        if (result.isFinal) {
+          finalText += result[0].transcript;
+        } else {
+          interimText += result[0].transcript;
+        }
       }
-      transcript = transcript.trim();
-      if (transcript && chatInput) {
-        chatInput.value = (chatInput.value ? chatInput.value + ' ' : '') + transcript;
+      finalText = finalText.replace(/\s+/g, ' ').trim();
+      interimText = interimText.replace(/\s+/g, ' ').trim();
+      state.voiceFinal = finalText;
+      if (chatInput) {
+        var combined = (finalText + ' ' + interimText).replace(/\s+/g, ' ').trim();
+        chatInput.value = state.voiceBase
+          ? state.voiceBase + (combined ? ' ' + combined : '')
+          : combined;
         autoGrow();
-        chatInput.focus({ preventScroll: true });
+      }
+      if (finalText) {
+        try {
+          recognition.stop();
+        } catch (error) {
+        }
       }
     };
 
@@ -853,10 +932,19 @@
         }
         return;
       }
+      state.voiceBase = chatInput ? chatInput.value.trim() : '';
+      state.voiceFinal = '';
+      state.voiceError = '';
+      setListening(true);
       try {
         recognition.start();
       } catch (error) {
-        toast('Perekaman suara gagal dimulai.');
+        setListening(false);
+        if (error && error.name === 'InvalidStateError') {
+          toast('Perekaman suara masih berjalan. Tunggu sebentar lalu coba lagi.');
+        } else {
+          toast('Perekaman suara gagal dimulai.');
+        }
       }
     });
   }

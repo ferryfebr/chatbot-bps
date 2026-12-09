@@ -647,7 +647,8 @@ svg {
   height: 13px;
 }
 
-.sources a {
+.sources a,
+.sources .source-item {
   display: block;
   padding: 7px 9px;
   border-radius: 9px;
@@ -655,6 +656,7 @@ svg {
   color: var(--primary-strong);
   font-size: 12.5px;
   text-decoration: none;
+  word-break: break-word;
 }
 
 .sources a:hover {

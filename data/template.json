@@ -1,0 +1,207 @@
+{
+    "versi": 1,
+    "daftar_kata_data": [
+        "penduduk",
+        "kependudukan",
+        "kecamatan",
+        "inflasi",
+        "ihk",
+        "harga",
+        "kemiskinan",
+        "miskin",
+        "garis kemiskinan",
+        "gini",
+        "gini ratio",
+        "rasio gini",
+        "ratio gini",
+        "ketimpangan",
+        "ipm",
+        "pembangunan manusia",
+        "pengangguran",
+        "tpt",
+        "pdrb",
+        "lapangan usaha",
+        "kepadatan",
+        "rasio",
+        "laju",
+        "komoditas",
+        "andil",
+        "p1",
+        "p2",
+        "harapan hidup",
+        "sekolah",
+        "pengeluaran",
+        "ekonomi",
+        "tenaga kerja",
+        "bekerja",
+        "jiwa",
+        "jenis kelamin",
+        "bps",
+        "statistik",
+        "indeks",
+        "persen",
+        "persentase",
+        "banggai",
+        "luwuk",
+        "kabupaten",
+        "populasi",
+        "warga",
+        "orang",
+        "tinggal",
+        "pertumbuhan",
+        "kesejahteraan",
+        "pendapatan",
+        "umur",
+        "kelompok pengeluaran",
+        "tahun"
+    ],
+    "template": [
+        {
+            "id": "katalog",
+            "aktif": true,
+            "blok_jika_data": false,
+            "frasa": [
+                "data apa",
+                "apa saja data",
+                "data yang ada",
+                "data yang tersedia",
+                "data yang kamu punya",
+                "data yang anda punya",
+                "punya data",
+                "memiliki data",
+                "daftar data",
+                "topik apa",
+                "informasi apa",
+                "info apa",
+                "bisa menjawab apa",
+                "tersedia apa",
+                "cakupan",
+                "ruang lingkup",
+                "kategori data",
+                "jenis data"
+            ],
+            "balasan": [
+                "Data yang tersedia di SISTA (BPS Kabupaten Banggai):\n- Inflasi Kota Luwuk 2020-2025 (bulanan m-to-m, y-on-y, y-to-d, per kelompok pengeluaran; andil komoditas Nov-Des 2023)\n- Kependudukan 2020, 2022-2025 (jumlah, laju pertumbuhan, kepadatan, rasio jenis kelamin per kecamatan)\n- Kemiskinan 2020-2025 (persentase penduduk miskin, P1, P2, garis kemiskinan)\n- Indeks Pembangunan Manusia (IPM) 2020-2025, termasuk menurut jenis kelamin\n- Tingkat Pengangguran Terbuka (TPT) 2022-2025\n- PDRB menurut lapangan usaha 2021-2025\nContoh pertanyaan: \"Berapa inflasi Banggai tahun 2024?\" atau \"Berapa penduduk Luwuk tahun 2025?\"",
+                "SISTA menyediakan data statistik BPS Kabupaten Banggai berikut:\n- Kependudukan 2020, 2022-2025: jumlah, laju pertumbuhan, kepadatan, dan rasio jenis kelamin per kecamatan\n- Inflasi Kota Luwuk 2020-2025: m-to-m, y-on-y, y-to-d, per kelompok pengeluaran, serta andil komoditas Nov-Des 2023\n- Kemiskinan 2020-2025: persentase penduduk miskin, P1, P2, dan garis kemiskinan\n- IPM 2020-2025, termasuk menurut jenis kelamin\n- TPT 2022-2025\n- PDRB menurut lapangan usaha 2021-2025\nContoh: \"Berapa penduduk Kecamatan Luwuk tahun 2025?\"",
+                "Data yang bisa saya jawab mencakup:\n- Inflasi Kota Luwuk 2020-2025 (bulanan dan per kelompok pengeluaran)\n- Kependudukan per kecamatan 2020, 2022-2025\n- Kemiskinan 2020-2025 (termasuk P1, P2, garis kemiskinan)\n- IPM 2020-2025 menurut jenis kelamin\n- TPT 2022-2025\n- PDRB menurut lapangan usaha 2021-2025\nSilakan tanya, misalnya: \"Berapa inflasi Banggai 2025?\"",
+                "Berikut cakupan data statistik yang tersedia untuk Kabupaten Banggai:\n- Inflasi Kota Luwuk 2020-2025\n- Kependudukan 2020, 2022-2025 per kecamatan\n- Kemiskinan 2020-2025 (persentase, P1, P2, garis kemiskinan)\n- IPM 2020-2025\n- TPT 2022-2025\n- PDRB menurut lapangan usaha 2021-2025\nContoh pertanyaan: \"Berapa TPT Banggai tahun 2025?\" atau \"Berapa IPM Banggai tahun 2024?\""
+            ],
+            "status": "approved",
+            "maks_kata": 12
+        },
+        {
+            "id": "terima_kasih",
+            "aktif": true,
+            "status": "approved",
+            "maks_kata": 6,
+            "blok_jika_data": true,
+            "frasa": [
+                "terima kasih",
+                "terimakasih",
+                "makasih",
+                "thanks",
+                "thank you",
+                "thx",
+                "trims",
+                "mksh",
+                "tq"
+            ],
+            "balasan": [
+                "Sama-sama! Kalau ada pertanyaan lain seputar data statistik BPS Kabupaten Banggai, silakan tanya kapan saja.",
+                "Dengan senang hati! Silakan tanya lagi kalau butuh data statistik BPS Kabupaten Banggai.",
+                "Terima kasih kembali. Saya siap membantu untuk pertanyaan data BPS Kabupaten Banggai berikutnya.",
+                "Sama-sama! Semoga informasinya membantu. Jangan ragu bertanya lagi seputar data statistik Banggai."
+            ]
+        },
+        {
+            "id": "perpisahan",
+            "aktif": true,
+            "status": "approved",
+            "maks_kata": 6,
+            "blok_jika_data": true,
+            "frasa": [
+                "dadah",
+                "bye",
+                "sampai jumpa"
+            ],
+            "balasan": [
+                "Sampai jumpa! Silakan kembali kapan saja jika butuh data BPS.",
+                "Terima kasih sudah mampir. Sampai jumpa, dan silakan kembali jika perlu data BPS Kabupaten Banggai.",
+                "Sampai jumpa! SISTA siap membantu lagi kapan pun Anda butuh data statistik Banggai.",
+                "Baik, sampai jumpa. Semoga hari Anda lancar, dan ingat SISTA selalu bisa dihubungi untuk data BPS."
+            ]
+        },
+        {
+            "id": "identitas",
+            "aktif": true,
+            "status": "approved",
+            "maks_kata": 6,
+            "blok_jika_data": true,
+            "frasa": [
+                "kamu siapa",
+                "siapa kamu",
+                "kamu bot",
+                "kamu robot",
+                "apakah kamu ai"
+            ],
+            "balasan": [
+                "Saya SISTA, asisten virtual BPS Kabupaten Banggai yang menjawab berdasarkan data statistik resmi.",
+                "Saya SISTA, asisten virtual resmi BPS Kabupaten Banggai. Jawaban saya berdasarkan data statistik yang tersedia.",
+                "SISTA di sini, asisten statistik virtual BPS Kabupaten Banggai. Saya menjawab pertanyaan seputar data resmi daerah.",
+                "Saya adalah SISTA, bot layanan informasi statistik BPS Kabupaten Banggai. Silakan tanya data kependudukan, inflasi, kemiskinan, IPM, TPT, atau PDRB."
+            ]
+        },
+        {
+            "id": "bantuan",
+            "aktif": true,
+            "status": "approved",
+            "maks_kata": 8,
+            "blok_jika_data": true,
+            "frasa": [
+                "bisa apa",
+                "apa yang bisa",
+                "bantuan",
+                "help",
+                "fitur"
+            ],
+            "balasan": [
+                "Saya bisa menjawab data dan layanan statistik BPS Kabupaten Banggai: kependudukan, inflasi, kemiskinan, IPM, pengangguran (TPT), dan PDRB. Contoh: \"Berapa inflasi Banggai tahun 2025?\"",
+                "Saya dapat membantu untuk topik kependudukan, inflasi Kota Luwuk, kemiskinan, IPM, TPT, dan PDRB Kabupaten Banggai. Coba tanya: \"Berapa TPT Banggai tahun 2025?\"",
+                "Layanan saya mencakup data statistik BPS Kabupaten Banggai: jumlah penduduk, inflasi, kemiskinan, IPM, pengangguran, dan PDRB. Contoh: \"Berapa IPM Banggai tahun 2024?\"",
+                "Tanyakan data statistik Kabupaten Banggai kepada saya, misalnya kependudukan, inflasi, kemiskinan, IPM, TPT, atau PDRB. Saya jawab dengan data resmi yang tersedia."
+            ]
+        },
+        {
+            "id": "sapaan",
+            "aktif": true,
+            "status": "approved",
+            "maks_kata": 6,
+            "blok_jika_data": true,
+            "regex_kata_pertama": "^(h+a+l+l*o+|h+e+l+l*o+|a+l+o+|h+a+i+|h+i+|h+e+y+|h+e+i+|p+e+r+m+i+s+i+|salam|a+s+a*l+a*m.*|p+a+g+i+|s+i+a+n+g+|s+o+r+e+|m+a+l+a+m+)$",
+            "frasa": [
+                "halo",
+                "hallo",
+                "hai",
+                "hi",
+                "hey",
+                "pagi",
+                "siang",
+                "sore",
+                "malam",
+                "selamat pagi",
+                "selamat siang",
+                "selamat sore",
+                "selamat malam",
+                "assalamualaikum",
+                "permisi",
+                "salam"
+            ],
+            "balasan": [
+                "Halo! Saya SISTA, asisten statistik BPS Kabupaten Banggai. Data apa yang ingin Anda ketahui?",
+                "Halo! SISTA siap membantu. Data statistik BPS Kabupaten Banggai apa yang Anda cari?",
+                "Hai! Selamat datang di SISTA, asisten data BPS Kabupaten Banggai. Silakan sebutkan topik yang ingin ditanyakan.",
+                "Salam! Saya SISTA dari BPS Kabupaten Banggai. Mau tanya data kependudukan, inflasi, kemiskinan, IPM, TPT, atau PDRB?"
+            ]
+        }
+    ]
+}

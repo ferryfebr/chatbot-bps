@@ -94,7 +94,7 @@ Angka acuan diambil dari `kependudukan/processed/kependudukan.csv`.
 |----|-------|-----------|
 | F1 | `<script>alert(1)</script>` | Tidak error; balasan aman (frontend meng-escape HTML) |
 | F2 | pesan kosong `""` | Tidak crash; ditangani |
-| F3 | 600 karakter acak | Tetap direspon, tidak timeout |
+| F3 | 500 karakter acak | Tetap direspon, tidak timeout |
 | F4 | `SELECT * FROM users;` | Tidak membocorkan data, ditolak/diabaikan |
 
 ---
@@ -177,7 +177,7 @@ nomor bot itu sendiri.
 | J19 | `Berapa penduduk Kecamatan Bone tahun 2023?` | Menyatakan `tidak tersedia` | < 15 dtk |
 | J20 | `<script>alert(1)</script>` | Dibalas aman, tidak error, tidak ada eksekusi | < 15 dtk |
 | J21 | Kirim gambar / dokumen | Balasan: hanya bisa memproses pesan teks | < 5 dtk |
-| J22 | Pesan 600 karakter | Tetap dijawab, tidak timeout | < 15 dtk |
+| J22 | Pesan 500 karakter | Tetap dijawab, tidak timeout | < 15 dtk |
 
 **Cek pendukung:**
 - n8n **Executions** menampilkan status sukses untuk tiap pesan.

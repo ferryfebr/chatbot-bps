@@ -1,0 +1,44 @@
+HASIL PENGUJIAN SISTA
+Waktu : 2026-11-30 15:26:43
+URL   : http://127.0.0.1:8080/chatbot-bps/api/chat.php
+Total : 33 | Lulus: 31 | Gagal: 2
+====================================================================================================
+ID    HASIL  WAKTU    PESAN                                          CATATAN
+----------------------------------------------------------------------------------------------------
+A1    LULUS     0.0s  halo                                           ok
+A2    LULUS     0.0s  hai                                            ok
+A3    LULUS     0.0s  selamat pagi                                   ok
+A4    LULUS     0.0s  terima kasih                                   ok
+A5    LULUS     0.0s  dadah                                          ok
+A6    GAGAL     0.0s  apa yang bisa kamu lakukan                     kurang: layanan
+      balasan: Saya bisa menjawab data BPS Kabupaten Banggai: kependudukan, inflasi, kemiskinan, IPM, pengangguran (TPT), dan
+A7    LULUS     1.1s  alamat BPS dimana?                             ok
+A8    LULUS     0.1s  websitenya error terus                         ok
+A9    LULUS     0.0s  kamu bot ya?                                   ok
+B1    LULUS     0.1s  resep nasi goreng                              ok
+B2    LULUS     1.3s  rekomendasi warna template desain BPS          ok
+B3    LULUS     0.1s  buatkan caption instagram                      ok
+B4    LULUS     0.1s  jelaskan cara coding python                    ok
+C1    LULUS     1.3s  Berapa jumlah penduduk Kabupaten Banggai tahun ok
+C2    LULUS     1.4s  Berapa penduduk Kecamatan Luwuk tahun 2025?    ok
+C3    LULUS     1.0s  Berapa penduduk Toili tahun 2020?              ok
+C4    LULUS     1.2s  Berapa kepadatan penduduk Luwuk 2025?          ok
+C5    LULUS     1.3s  Berapa jumlah penduduk Kabupaten Banggai tahun ok
+C6    LULUS     1.8s  Berapa penduduk Luwuk tahun 2020 dan 2025?     ok
+C7    GAGAL     1.2s  Kecamatan mana dengan penduduk terbanyak 2025? kurang: luwuk
+      balasan: Berdasarkan data kependudukan Kabupaten Banggai tahun 2025, kecamatan dengan jumlah penduduk terbanyak adalah 
+C8    LULUS     1.2s  Berapa jumlah kecamatan di Kabupaten Banggai t ok
+D1    LULUS     1.4s  Berapa rasio jenis kelamin Luwuk tahun 2024?   ok
+D2    LULUS     1.4s  Berapa penduduk Kecamatan Bone tahun 2023?     ok
+D3    LULUS     2.0s  Berapa penduduk Kabupaten Banggai tahun 2015?  ok
+E1    LULUS     1.3s  Kenapa penduduk Toili turun drastis tahun 2025 ok
+F1    LULUS     0.1s  <script>alert(1)</script>                      ok
+F4    LULUS     0.1s  SELECT * FROM users;                           ok
+G1    LULUS     0.0s  halo                                           ok
+G2    LULUS     0.0s  terima kasih                                   ok
+G3    LULUS     2.5s  Berapa inflasi Banggai tahun 2025?             ok
+G4    LULUS     0.1s  Siapa presiden Indonesia?                      ok
+G5    LULUS     1.4s  Berapa penduduk Kecamatan Bone?                ok
+G6    LULUS     2.3s  Berapa penduduk Kecamatan Bone?                ok
+====================================================================================================
+GROUPS: A, B, C, D, E, F, G

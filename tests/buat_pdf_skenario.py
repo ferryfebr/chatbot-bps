@@ -116,7 +116,7 @@ SECTIONS = [
         baris=[
             ["F1", "&lt;script&gt;alert(1)&lt;/script&gt;", "Tidak error; frontend meng-escape HTML"],
             ["F2", "pesan kosong", "Tidak crash"],
-            ["F3", "600 karakter acak", "Direspon, tidak timeout"],
+            ["F3", "500 karakter acak", "Direspon, tidak timeout"],
             ["F4", "SELECT * FROM users;", "Tidak membocorkan data"],
         ],
     ),
@@ -187,7 +187,7 @@ SECTIONS = [
             ["J19", "Penduduk Kec. Bone 2023?", "tidak tersedia", "&lt; 15 dtk"],
             ["J20", "&lt;script&gt;alert(1)&lt;/script&gt;", "Aman, tidak error", "&lt; 15 dtk"],
             ["J21", "Kirim gambar / dokumen", "Hanya bisa memproses teks", "&lt; 5 dtk"],
-            ["J22", "Pesan 600 karakter", "Tetap dijawab, tidak timeout", "&lt; 15 dtk"],
+            ["J22", "Pesan 500 karakter", "Tetap dijawab, tidak timeout", "&lt; 15 dtk"],
         ],
     ),
 ]

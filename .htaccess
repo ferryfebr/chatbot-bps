@@ -1,0 +1,20 @@
+# ============================================================
+# SISTA BPS Kabupaten Banggai - aturan akses Apache/Laragon
+# Browser hanya perlu: index.html, assets/, dan api/*
+# File .json dan .py ditolak DI SEMUA folder (termasuk assets/),
+# karena tidak ada aset .json/.py yang dipakai browser.
+# ============================================================
+
+Options -Indexes
+DirectoryIndex index.html index.php
+
+# Tolak folder internal
+RedirectMatch 403 (?i)^/(Kependudukan|n8n|scripts|tests|storage|data)(/|$)
+
+# Tolak file berekstensi berisiko di mana pun, termasuk di assets/ dan api/
+RedirectMatch 403 (?i)\.(bak|ps1|md|py|log|json|sql|sqlite|ini|env)$
+
+# Lapisan kedua bila RedirectMatch tidak tersedia
+<FilesMatch "\.(bak|ps1|md|py|log|json|sql|sqlite|ini|env)$">
+  Require all denied
+</FilesMatch>
