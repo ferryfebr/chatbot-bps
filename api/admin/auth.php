@@ -12,61 +12,17 @@ $ip = admin_client_ip();
 $hasAccount = is_file(ADMIN_AUTH_FILE);
 
 if ($action === 'status') {
-    if (!$hasAccount) {
-        admin_setup_token();
-    }
     admin_respond(200, [
         'ok' => true,
         'authenticated' => admin_is_authed(),
-        'needs_setup' => !$hasAccount,
         'username' => admin_is_authed() ? (string) $_SESSION['admin_user'] : null,
         'csrf' => admin_is_authed() ? admin_csrf_token() : null,
     ]);
 }
 
-if ($action === 'setup') {
-    if ($hasAccount) {
-        admin_fail(409, 'Akun admin sudah dibuat.');
-    }
-    if (admin_login_limited($ip)) {
-        admin_fail(429, 'Terlalu banyak percobaan. Coba lagi beberapa menit.');
-    }
-    $setupToken = is_string($body['setup_token'] ?? null) ? trim((string) $body['setup_token']) : '';
-    $expectedToken = admin_setup_token();
-    if ($setupToken === '' || !hash_equals($expectedToken, $setupToken)) {
-        admin_fail(403, 'Token setup tidak valid. Buka storage/admin/setup-token.txt di server.');
-    }
-    $username = admin_str($body['username'] ?? '', 60);
-    $password = is_string($body['password'] ?? null) ? (string) $body['password'] : '';
-    if ($username === '' || strlen($username) < 3) {
-        admin_fail(422, 'Username minimal 3 karakter.');
-    }
-    if (strlen($password) < 8) {
-        admin_fail(422, 'Password minimal 8 karakter.');
-    }
-    $hash = password_hash($password, PASSWORD_DEFAULT);
-    $data = [
-        'username' => $username,
-        'password_hash' => $hash,
-        'created_at' => gmdate('c'),
-    ];
-    admin_write_json(ADMIN_AUTH_FILE, $data);
-    @unlink(ADMIN_SETUP_TOKEN_FILE);
-    session_regenerate_id(true);
-    $_SESSION['admin_user'] = $username;
-    admin_login_clear($ip);
-    admin_audit('setup', 'akun admin pertama dibuat');
-    admin_respond(200, [
-        'ok' => true,
-        'authenticated' => true,
-        'username' => $username,
-        'csrf' => admin_csrf_token(),
-    ]);
-}
-
 if ($action === 'login') {
     if (!$hasAccount) {
-        admin_fail(409, 'Akun admin belum dibuat. Jalankan setup.');
+        admin_fail(409, 'Akun admin belum dibuat. Jalankan seeder admin terlebih dahulu.');
     }
     if (admin_login_limited($ip)) {
         admin_fail(429, 'Terlalu banyak percobaan login. Coba lagi beberapa menit.');

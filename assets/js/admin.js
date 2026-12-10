@@ -4,7 +4,6 @@
   var state = {
     csrf: '',
     user: '',
-    needsSetup: false,
     activeTab: 'glosarium',
     glosarium: [],
     template: [],
@@ -60,12 +59,8 @@
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (res.status === 401) {
-          showAuth(false);
+          showAuth();
           throw new Error(data.error || 'Sesi berakhir. Silakan login.');
-        }
-        if (res.status === 409 && state.needsSetup) {
-          showAuth(false);
-          throw new Error(data.error || 'Akun admin sudah dibuat. Silakan login.');
         }
         if (!res.ok || data.ok === false) {
           var detail = data.error || ('HTTP ' + res.status);
@@ -76,22 +71,13 @@
     });
   }
 
-  function showAuth(needsSetup) {
-    state.needsSetup = !!needsSetup;
+  function showAuth() {
     appShell.hidden = true;
     authShell.hidden = false;
-    document.getElementById('setupTokenRow').hidden = !needsSetup;
-    if (needsSetup) {
-      authTitle.textContent = 'Buat akun admin';
-      authSub.textContent = 'Belum ada akun. Buat akun pertama untuk mengelola data.';
-      authSubmit.textContent = 'Buat akun';
-      authNote.textContent = 'Token setup ada di storage/admin/setup-token.txt pada server.';
-    } else {
-      authTitle.textContent = 'Masuk';
-      authSub.textContent = 'Kelola data chatbot BPS Kabupaten Banggai.';
-      authSubmit.textContent = 'Masuk';
-      authNote.textContent = 'Akses hanya untuk pengelola SISTA.';
-    }
+    authTitle.textContent = 'Masuk';
+    authSub.textContent = 'Kelola data chatbot BPS Kabupaten Banggai.';
+    authSubmit.textContent = 'Masuk';
+    authNote.textContent = 'Akses hanya untuk pengelola SISTA.';
     authForm.reset();
   }
 
@@ -108,15 +94,13 @@
     event.preventDefault();
     var username = document.getElementById('authUsername').value.trim();
     var password = document.getElementById('authPassword').value;
-    var setupToken = document.getElementById('authSetupToken').value.trim();
-    var action = state.needsSetup ? 'setup' : 'login';
     authSubmit.disabled = true;
-    api('api/admin/auth.php', { method: 'POST', json: { action: action, username: username, password: password, setup_token: setupToken } })
+    api('api/admin/auth.php', { method: 'POST', json: { action: 'login', username: username, password: password } })
       .then(function (data) {
         state.csrf = data.csrf || '';
         state.user = data.username || username;
         showApp();
-        toast(action === 'setup' ? 'Akun admin dibuat.' : 'Berhasil masuk.');
+        toast('Berhasil masuk.');
       })
       .catch(function (err) { toast(err.message, true); })
       .finally(function () { authSubmit.disabled = false; });
@@ -128,7 +112,7 @@
       .finally(function () {
         state.csrf = '';
         state.user = '';
-        showAuth(false);
+        showAuth();
         toast('Anda telah keluar.');
       });
   });
@@ -587,11 +571,11 @@
         state.user = data.username || '';
         showApp();
       } else {
-        showAuth(!!data.needs_setup);
+        showAuth();
       }
     })
     .catch(function () {
-      showAuth(false);
+      showAuth();
       toast('Tidak dapat menghubungi server admin.', true);
     });
 })();

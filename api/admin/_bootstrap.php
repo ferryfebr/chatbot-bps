@@ -13,7 +13,6 @@ define('ADMIN_BACKUP_DIR', ADMIN_STORAGE_DIR . DIRECTORY_SEPARATOR . 'backups');
 define('ADMIN_AUTH_FILE', ADMIN_STORAGE_DIR . DIRECTORY_SEPARATOR . 'auth.json');
 define('ADMIN_AUDIT_FILE', ADMIN_STORAGE_DIR . DIRECTORY_SEPARATOR . 'audit.log');
 define('ADMIN_ATTEMPTS_FILE', ADMIN_STORAGE_DIR . DIRECTORY_SEPARATOR . 'login_attempts.json');
-define('ADMIN_SETUP_TOKEN_FILE', ADMIN_STORAGE_DIR . DIRECTORY_SEPARATOR . 'setup-token.txt');
 define('ADMIN_LOGIN_MAX', 5);
 define('ADMIN_LOGIN_WINDOW', 300);
 
@@ -161,21 +160,6 @@ function admin_audit(string $action, string $detail = ''): void
     $line = '[' . gmdate('Y-m-d H:i:s') . ' UTC] ' . $user . ' | ' . $action
         . ($detail !== '' ? ' | ' . $detail : '') . PHP_EOL;
     @file_put_contents(ADMIN_AUDIT_FILE, $line, FILE_APPEND | LOCK_EX);
-}
-
-function admin_setup_token(): string
-{
-    if (is_file(ADMIN_SETUP_TOKEN_FILE)) {
-        $token = trim((string) @file_get_contents(ADMIN_SETUP_TOKEN_FILE));
-        if ($token !== '') {
-            return $token;
-        }
-    }
-    $token = bin2hex(random_bytes(16));
-    if (is_dir(ADMIN_STORAGE_DIR)) {
-        @file_put_contents(ADMIN_SETUP_TOKEN_FILE, $token . PHP_EOL, LOCK_EX);
-    }
-    return $token;
 }
 
 function admin_client_ip(): string
