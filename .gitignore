@@ -5,5 +5,7 @@ __pycache__/
 !.env.example
 storage/
 api/config.local.php
+node_modules/
+.vercel/
 *.bak
 *.bak2

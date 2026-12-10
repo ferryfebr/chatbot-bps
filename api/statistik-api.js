@@ -44,9 +44,69 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
+function readStatistikPayload() {
+  try {
+    return readJson(STATISTIK_FILE);
+  } catch (error) {
+    // fallback: pastikan file ikut ter-bundle Vercel
+  }
+  try {
+    return require('../data/statistik.json');
+  } catch (error) {
+    return null;
+  }
+}
+
+function readManualPayload() {
+  try {
+    return readJson(MANUAL_FILE);
+  } catch (error) {
+    // fallback: pastikan file ikut ter-bundle Vercel
+  }
+  try {
+    return require('../data/statistik_manual.json');
+  } catch (error) {
+    return null;
+  }
+}
+
 function toInt(value, fallback) {
   const parsed = parseInt(String(value), 10);
   return Number.isNaN(parsed) ? fallback : parsed;
+}
+
+function toArray(value) {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  }
+  return [];
+}
+
+async function loadManualFromDb() {
+  try {
+    const { getSql } = require('../lib/db');
+    const sql = getSql();
+    const rows = await sql`SELECT id, title, topik, file, sheet, years, primary_years, months, text, status
+      FROM statistik_manual ORDER BY created_at ASC`;
+    return {
+      documents: rows.map((row) => Object.assign({}, row, {
+        years: toArray(row.years),
+        primary_years: toArray(row.primary_years),
+        months: toArray(row.months)
+      }))
+    };
+  } catch (error) {
+    console.error('[api/statistik] DB gagal, fallback ke JSON:', error && error.message);
+    return null;
+  }
 }
 
 module.exports = async function handler(req, res) {
@@ -61,13 +121,6 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  if (!fs.existsSync(STATISTIK_FILE)) {
-    sendJson(res, 500, {
-      error: 'Dataset statistik belum dibuat. Jalankan: python scripts/build_statistik_dataset.py'
-    });
-    return;
-  }
-
   let url;
   try {
     url = new URL(req.url || '/', 'http://localhost');
@@ -79,14 +132,13 @@ module.exports = async function handler(req, res) {
   const maxDocuments = Math.max(1, Math.min(10, toInt(url.searchParams.get('limit'), 0) || 6));
   const maxCharsPerDocument = Math.max(1000, Math.min(12000, toInt(url.searchParams.get('max_chars'), 0) || 6000));
 
-  let payload;
-  try {
-    payload = readJson(STATISTIK_FILE);
-  } catch (error) {
-    sendJson(res, 500, { error: 'Format dataset statistik tidak valid.' });
+  const payload = readStatistikPayload();
+  if (!payload) {
+    sendJson(res, 500, {
+      error: 'Dataset statistik belum dibuat. Jalankan: python scripts/build_statistik_dataset.py'
+    });
     return;
   }
-
   if (!isObject(payload) || !Array.isArray(payload.documents)) {
     sendJson(res, 500, { error: 'Format dataset statistik tidak valid.' });
     return;
@@ -100,12 +152,11 @@ module.exports = async function handler(req, res) {
   });
 
   let manual = null;
-  if (fs.existsSync(MANUAL_FILE)) {
-    try {
-      manual = readJson(MANUAL_FILE);
-    } catch (error) {
-      manual = null;
-    }
+  if (process.env.ENABLE_DB_STATISTIK === 'true') {
+    manual = await loadManualFromDb();
+  }
+  if (!manual) {
+    manual = readManualPayload();
   }
 
   if (isObject(manual) && Array.isArray(manual.documents)) {

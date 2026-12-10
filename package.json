@@ -1,0 +1,16 @@
+{
+  "name": "chatbot-bps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SISTA BPS Kabupaten Banggai - panel admin serverless",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:migrate": "node scripts/migrate_admin_db.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "xlsx": "^0.18.5"
+  }
+}
