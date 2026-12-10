@@ -1,3 +1,4 @@
 # Taste
 
 - Prefers the simplest workable approach over extra security scaffolding: when a setup/token mechanism felt over-engineered, asked to drop it and just seed the admin account directly (e.g. `admin` / `admin123`) in a seeder script. Confidence: 0.6
+- Prefers non-destructive restructuring: when reorganizing project folders (e.g. preparing a `public/` frontend for deployment), copy rather than move files so existing local flows and backend references keep working, and verify relative asset paths afterward. Confidence: 0.55

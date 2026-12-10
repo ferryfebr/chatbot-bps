@@ -1,0 +1,309 @@
+/* Halaman percakapan. Token lokal untuk nilai yang belum ada di variables.css. */
+:root {
+  --bubble-border: var(--peach-border);
+
+  --chat-avatar: 36px;
+  --chat-avatar-ring: 2px;
+  --chat-bubble-radius: 18px;
+  --chat-bubble-max: 560px;
+  --chat-bubble-pad-x: 18px;
+  --chat-user-pad-y: 10px;
+  --fs-message: 15.6px;
+  --fs-message-meta: 12px;
+  --fs-message-intro: 14.4px;
+  --fs-data-title: 16.8px;
+  --fs-chip: 13.2px;
+  --chip-pad-y: 6px;
+}
+
+.main--chat {
+  min-height: 0;
+}
+
+/* Header putih, batas bawah tipis */
+.topbar--chat {
+  margin: 0 calc(-1 * var(--main-padding-x));
+  padding: var(--space-2) var(--main-padding-x);
+  background-color: var(--surface);
+  border-bottom: var(--border-hairline) solid var(--peach-border);
+}
+
+/* Area percakapan: hanya daftar pesan yang scroll */
+.chat-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--peach-border) transparent;
+}
+
+.chat-messages:focus-visible {
+  outline: var(--border-input) solid var(--orange);
+  outline-offset: calc(-1 * var(--border-input));
+}
+
+/* Pola pesan */
+.message {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  font-size: var(--fs-message);
+  line-height: var(--lh-paragraph);
+}
+
+.message--bot {
+  align-self: flex-start;
+  grid-template-columns: var(--chat-avatar) minmax(0, var(--chat-bubble-max));
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+
+.message--user {
+  align-self: flex-end;
+  grid-template-columns: minmax(0, var(--chat-bubble-max)) var(--chat-avatar);
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+
+.message__avatar {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: var(--chat-avatar);
+  height: var(--chat-avatar);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.message--bot .message__avatar {
+  border: var(--chat-avatar-ring) solid var(--beige);
+  background-color: var(--beige);
+}
+
+.message__avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--chat-avatar-ring);
+  object-fit: contain;
+}
+
+.message--user .message__avatar {
+  grid-column: 2;
+  background-color: var(--surface);
+  color: var(--orange);
+}
+
+.message__avatar-icon {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  stroke-width: var(--stroke-icon);
+}
+
+.message__bubble {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  width: fit-content;
+  max-width: var(--chat-bubble-max);
+  padding: var(--space-2) var(--chat-bubble-pad-x);
+  border: var(--border-hairline) solid var(--bubble-border);
+  border-radius: var(--chat-bubble-radius);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-message);
+  line-height: var(--lh-paragraph);
+  overflow-wrap: break-word;
+}
+
+.message__bubble p {
+  margin: 0;
+}
+
+.message--user .message__bubble {
+  grid-column: 1;
+  justify-self: end;
+  padding: var(--chat-user-pad-y) var(--chat-bubble-pad-x);
+  border-color: var(--orange);
+  background-color: var(--orange);
+  color: var(--text-on-orange);
+}
+
+.message__time {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  font-family: var(--font-mono);
+  font-size: var(--fs-message-meta);
+  line-height: var(--lh-normal);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.message--user .message__time {
+  grid-column: 1;
+  justify-self: end;
+}
+
+.message__actions {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.message__actions .message__time {
+  margin-left: auto;
+}
+
+/* Jawaban data */
+.message__data-title {
+  margin: 0;
+  font-size: var(--fs-data-title);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+  color: var(--teal-dark);
+}
+
+.message__data-intro {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-message-intro);
+  line-height: var(--lh-paragraph);
+  color: var(--text-muted);
+}
+
+.message__data-list {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-2);
+}
+
+.message__data-list li {
+  font-size: var(--fs-message);
+  line-height: var(--lh-paragraph);
+  color: var(--text);
+}
+
+.message__data-list li + li {
+  margin-top: var(--space-1);
+}
+
+.message__data-list li::marker {
+  color: var(--orange);
+}
+
+.message__data-list strong {
+  font-weight: var(--fw-semibold);
+}
+
+.message__value {
+  font-family: var(--font-mono);
+  color: var(--teal-dark);
+}
+
+.message__divider {
+  margin: var(--space-2) 0 var(--space-1);
+  border: 0;
+  border-top: var(--border-hairline) solid var(--peach-border);
+}
+
+.message__source {
+  margin: 0;
+  font-size: var(--fs-message-meta);
+  line-height: var(--lh-normal);
+  color: var(--text-muted);
+}
+
+/* Chip aksi dan saran */
+.chat-footer {
+  flex: 0 0 auto;
+}
+
+.chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--chip-pad-y) var(--chip-pad-x);
+  border: var(--border-hairline) solid var(--orange);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--orange);
+  font-family: inherit;
+  font-size: var(--fs-chip);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-normal);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.chip:hover {
+  background-color: var(--orange);
+  color: var(--text-on-orange);
+}
+
+.chip:focus-visible {
+  outline: var(--border-input) solid var(--teal-dark);
+  outline-offset: var(--border-input);
+}
+
+.chip__icon {
+  flex: 0 0 var(--size-icon-sm);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  stroke-width: var(--stroke-icon);
+}
+
+/* Ponsel: gelembung memakai lebar tersisa, avatar lebih kecil */
+@media (max-width: 640px) {
+  :root {
+    --chat-avatar: 32px;
+    --chat-bubble-radius: 16px;
+    --chat-bubble-pad-x: 14px;
+  }
+
+  .topbar--chat {
+    padding: var(--space-1) var(--main-padding-x);
+  }
+
+  .chat-messages {
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+  }
+
+  .message--bot {
+    grid-template-columns: var(--chat-avatar) minmax(0, 1fr);
+  }
+
+  .message--user {
+    grid-template-columns: minmax(0, 1fr) var(--chat-avatar);
+  }
+
+  .message__bubble {
+    max-width: 100%;
+  }
+}
+

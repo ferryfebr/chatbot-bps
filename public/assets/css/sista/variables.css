@@ -1,0 +1,116 @@
+:root {
+  /* Warna utama */
+  --orange: #FF540C;
+  --orange-light: #FF7A3D;
+  --teal: #336468;
+  --teal-dark: #234649;
+  --beige: #E5D6B8;
+
+  /* Latar */
+  --bg-center: #FFF8F3;
+  --bg-right: #FFF1E8;
+  --surface: #FFFFFF;
+  --peach-border: #FFD9C7;
+  --peach-icon-bg: #FFE8DC;
+
+  /* Teks */
+  --text: #2B2B2B;
+  --text-muted: #8A8A8A;
+  --text-on-orange: #FFFFFF;
+
+  /* Status */
+  --green: #22A55A;
+  --whatsapp: #25A244;
+
+  /* Bentuk */
+  --radius-card: 20px;
+  --radius-pill: 999px;
+  --radius-row: 10px;
+  --shadow-soft: 0 4px 16px rgba(51, 100, 104, 0.10);
+
+  /* Font */
+  --font-main: 'Poppins', sans-serif;
+  --font-mono: 'Courier New', monospace;
+
+  /* Jarak (kelipatan 8) */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+
+  /* Layout (bagian 4) */
+  --sidebar-width: 280px;
+  --panel-width: 300px;
+  --sidebar-padding: var(--space-3);
+  --main-padding-x: var(--space-4);
+  --panel-padding: var(--space-3);
+
+  /* Tipografi (bagian 3) */
+  --fs-hero: 38.4px;
+  --lh-hero: 1.2;
+  --lh-snug: 1.35;
+  --lh-normal: 1.4;
+  --fs-paragraph: 15.6px;
+  --lh-paragraph: 1.6;
+  --fs-header: 19.2px;
+  --fs-brand: 19.2px;
+  --fs-brand-sub: 13.2px;
+  --fs-card-title: 15.6px;
+  --fs-card-desc: 12px;
+  --fs-sidebar-item: 13.2px;
+  --fs-panel-title: 14.4px;
+  --fs-panel-body: 13.2px;
+  --fs-email: 13.2px;
+  --fs-new-chat: 14.4px;
+  --fs-status: 13.2px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Ukuran komponen (bagian 5) */
+  --size-brand-avatar: 56px;
+  --brand-ring: 3px;
+  --size-control: 40px;
+  --size-dot: 8px;
+  --size-icon-circle: 28px;
+  --size-send: 48px;
+  --height-chat: 60px;
+  --height-card: 80px;
+  --height-mascot: 220px;
+  --width-mascot-3d: 220px;
+  --aspect-mascot-3d: 584 / 698;
+  --width-paragraph: 420px;
+  --gap-card: var(--space-3);
+  --gap-history: 12px;
+  --gap-panel: var(--space-2);
+  --radius-panel-card: 16px;
+  --radius-continue: 24px;
+  --radius-chat: 30px;
+  --border-hairline: 1px;
+  --border-input: 2px;
+  --stroke-icon: 2;
+  --stroke-mascot: 3;
+  --border-card: rgba(43, 43, 43, 0.8);
+  --shadow-hover: 0 12px 24px rgba(51, 100, 104, 0.18);
+  --white-15: rgba(255, 255, 255, 0.15);
+  --white-25: rgba(255, 255, 255, 0.25);
+  --white-60: rgba(255, 255, 255, 0.6);
+  --padding-history-x: 8px;
+  --chip-pad-x: 12px;
+  --size-icon-sm: 14px;
+  --size-icon-md: 18px;
+  --size-icon-lg: 20px;
+  --transition-fast: 150ms ease;
+
+  /* Komponen tambahan (bagian 5) */
+  --padding-card: 20px;
+  --lift-card: -4px;
+  --size-icon-card: 18px;
+  --size-icon-circle-lg: 40px;
+  --fs-caption: 13.2px;
+  --fs-continue-btn: 14.4px;
+  --padding-chat-end: 4px;
+  --mascot-highlight: rgba(255, 255, 255, 0.18);
+  --mascot-shadow: rgba(35, 70, 73, 0.12);
+}
