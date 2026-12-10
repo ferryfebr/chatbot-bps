@@ -1,0 +1,390 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const DATA_DIR = path.join(process.cwd(), 'data');
+const STATISTIK_FILE = path.join(DATA_DIR, 'statistik.json');
+const MANUAL_FILE = path.join(DATA_DIR, 'statistik_manual.json');
+
+const MONTH_NAMES = [
+  'januari', 'februari', 'maret', 'april', 'mei', 'juni',
+  'juli', 'agustus', 'september', 'oktober', 'november', 'desember'
+];
+
+const TOPIC_ALIASES = {
+  inflasi: ['inflasi', 'harga', 'ihk', 'konsumen', 'm-to-m', 'y-on-y', 'y-to-d', 'inflation', 'cpi'],
+  ipm: ['ipm', 'pembangunan manusia', 'harapan hidup', 'pendidikan', 'hdi', 'human development'],
+  kemiskinan: ['miskin', 'kemiskinan', 'garis kemiskinan', 'gini', 'rasio gini', 'ratio gini', 'ketimpangan', 'p1', 'p2', 'poverty', 'poor'],
+  pengangguran: ['pengangguran', 'tpt', 'kerja', 'tenaga kerja', 'unemployment', 'unemployed', 'jobless'],
+  kependudukan: ['penduduk', 'pddk', 'kependudukan', 'kecamatan', 'kepadatan', 'rasio jenis kelamin', 'rasio jk', 'laju pertumbuhan', 'populasi', 'warga', 'tinggal', 'jiwa', 'population', 'people', 'residents'],
+  pdrb: ['pdrb', 'lapangan usaha', 'ekonomi', 'produk domestik regional bruto', 'grdp', 'gdp']
+};
+
+const STOPWORDS = new Set([
+  'yang', 'dan', 'di', 'ke', 'dari', 'untuk', 'pada', 'dalam', 'adalah',
+  'ini', 'itu', 'apa', 'berapa', 'bagaimana', 'kapan', 'dimana', 'siapa',
+  'tolong', 'bisa', 'mohon', 'saya', 'kamu', 'kita', 'data', 'tahun',
+  'terbaru', 'kabupaten', 'banggai', 'kota', 'luwuk', 'menurut', 'per',
+  'tidak', 'ada', 'bukan', 'belum', 'tersedia', 'berikan', 'jelaskan'
+]);
+
+function sendJson(res, status, payload) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(JSON.stringify(payload));
+}
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function toInt(value, fallback) {
+  const parsed = parseInt(String(value), 10);
+  return Number.isNaN(parsed) ? fallback : parsed;
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method === 'OPTIONS') {
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
+
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    sendJson(res, 405, { error: 'Metode tidak diizinkan.' });
+    return;
+  }
+
+  if (!fs.existsSync(STATISTIK_FILE)) {
+    sendJson(res, 500, {
+      error: 'Dataset statistik belum dibuat. Jalankan: python scripts/build_statistik_dataset.py'
+    });
+    return;
+  }
+
+  let url;
+  try {
+    url = new URL(req.url || '/', 'http://localhost');
+  } catch (error) {
+    url = new URL('http://localhost/');
+  }
+
+  const query = (url.searchParams.get('q') || '').trim();
+  const maxDocuments = Math.max(1, Math.min(10, toInt(url.searchParams.get('limit'), 0) || 6));
+  const maxCharsPerDocument = Math.max(1000, Math.min(12000, toInt(url.searchParams.get('max_chars'), 0) || 6000));
+
+  let payload;
+  try {
+    payload = readJson(STATISTIK_FILE);
+  } catch (error) {
+    sendJson(res, 500, { error: 'Format dataset statistik tidak valid.' });
+    return;
+  }
+
+  if (!isObject(payload) || !Array.isArray(payload.documents)) {
+    sendJson(res, 500, { error: 'Format dataset statistik tidak valid.' });
+    return;
+  }
+
+  let documents = payload.documents.filter((document) => {
+    if (!isObject(document)) {
+      return false;
+    }
+    return !(typeof document.status === 'string' && document.status === 'draft');
+  });
+
+  let manual = null;
+  if (fs.existsSync(MANUAL_FILE)) {
+    try {
+      manual = readJson(MANUAL_FILE);
+    } catch (error) {
+      manual = null;
+    }
+  }
+
+  if (isObject(manual) && Array.isArray(manual.documents)) {
+    const existingIds = new Set();
+    documents.forEach((document) => {
+      if (isObject(document) && document.id !== undefined && document.id !== null) {
+        existingIds.add(String(document.id));
+      }
+    });
+
+    const approvedManual = [];
+    manual.documents.forEach((document) => {
+      if (!isObject(document)) {
+        return;
+      }
+      if (typeof document.status === 'string' && document.status === 'draft') {
+        return;
+      }
+      const id = String(document.id === undefined || document.id === null ? '' : document.id);
+      if (id !== '' && existingIds.has(id)) {
+        return;
+      }
+      approvedManual.push(document);
+      if (id !== '') {
+        existingIds.add(id);
+      }
+    });
+
+    if (approvedManual.length) {
+      documents = approvedManual.concat(documents);
+    }
+  }
+
+  const normalizedQuery = query
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\-]+/gu, ' ')
+    .trim()
+    .replace(/\s+/gu, ' ');
+
+  const yearMatches = [...normalizedQuery.matchAll(/\b(20\d{2})\b/gu)].map((match) => Number(match[1]));
+  let queryYears = [...new Set(yearMatches)];
+
+  const rangeMatch = normalizedQuery.match(/\b(20\d{2})\s*(?:-|sampai|hingga|s\s*d|sd)\s*(20\d{2})\b/u);
+  if (rangeMatch) {
+    const from = Math.min(Number(rangeMatch[1]), Number(rangeMatch[2]));
+    const to = Math.max(Number(rangeMatch[1]), Number(rangeMatch[2]));
+    if (to - from <= 6) {
+      queryYears = [...new Set(queryYears.concat(Array.from({ length: to - from + 1 }, (_, index) => from + index)))].sort((a, b) => a - b);
+    }
+  }
+
+  const queryMonths = [];
+  MONTH_NAMES.forEach((month) => {
+    if (normalizedQuery.includes(month)) {
+      queryMonths.push(month.charAt(0).toUpperCase() + month.slice(1));
+    }
+  });
+
+  const queryTopics = [];
+  Object.keys(TOPIC_ALIASES).forEach((topic) => {
+    const aliases = TOPIC_ALIASES[topic];
+    for (const alias of aliases) {
+      if (normalizedQuery.includes(alias)) {
+        queryTopics.push(topic);
+        break;
+      }
+    }
+  });
+
+  let tokens = normalizedQuery.split(/\s+/u);
+  tokens = [...new Set(tokens)].filter((token) => token.length >= 3 && !STOPWORDS.has(token));
+  tokens = tokens.slice(0, 20);
+
+  if (queryTopics.length === 0 && tokens.length === 0 && queryMonths.length === 0 && queryYears.length === 0) {
+    sendJson(res, 200, {
+      query,
+      normalized_query: normalizedQuery,
+      topics: [],
+      years: [],
+      months: [],
+      available_years: [],
+      missing_years: [],
+      matched: 0,
+      context: 'Tidak ada data statistik yang cocok dengan pertanyaan pengguna.',
+      sources: []
+    });
+    return;
+  }
+
+  const availableYears = [];
+  documents.forEach((document) => {
+    if (!isObject(document)) {
+      return;
+    }
+    if (queryTopics.length && !queryTopics.includes(String(document.topik === undefined ? '' : document.topik))) {
+      return;
+    }
+    (Array.isArray(document.primary_years) ? document.primary_years : []).forEach((year) => {
+      availableYears.push(parseInt(year, 10));
+    });
+  });
+  const uniqueAvailableYears = [...new Set(availableYears.filter((year) => !Number.isNaN(year)))].sort((a, b) => a - b);
+
+  let yearsAssumed = false;
+  if (queryYears.length === 0 && uniqueAvailableYears.length) {
+    const wantsTrend = /\b(tren|trend|perkembangan|dari tahun ke tahun|historis|sejak)\b/u.test(normalizedQuery);
+    queryYears = wantsTrend
+      ? uniqueAvailableYears.slice(-4)
+      : [Math.max.apply(null, uniqueAvailableYears)];
+    yearsAssumed = true;
+  }
+
+  const missingYears = queryYears.filter((year) => !uniqueAvailableYears.includes(year));
+
+  const scored = [];
+  documents.forEach((document) => {
+    if (!isObject(document)) {
+      return;
+    }
+    const text = String(document.text === undefined ? '' : document.text);
+    const title = String(document.title === undefined ? '' : document.title);
+    const file = String(document.file === undefined ? '' : document.file);
+    const topic = String(document.topik === undefined ? '' : document.topik);
+    const primaryYears = (Array.isArray(document.primary_years) ? document.primary_years : []).map((year) => parseInt(year, 10));
+    const allYears = (Array.isArray(document.years) ? document.years : []).map((year) => parseInt(year, 10));
+    const months = (Array.isArray(document.months) ? document.months : []).map((month) => String(month));
+
+    let score = 0;
+
+    if (queryTopics.includes(topic)) {
+      score += 12;
+    }
+
+    if (document.status === 'approved') {
+      score += 4;
+    }
+
+    queryYears.forEach((year) => {
+      if (primaryYears.includes(year)) {
+        score += 8;
+      } else if (allYears.includes(year)) {
+        score += 0.5;
+      }
+    });
+
+    queryMonths.forEach((month) => {
+      if (months.includes(month)) {
+        score += 6;
+      }
+    });
+
+    const haystack = (title + ' ' + file + ' ' + text).toLowerCase();
+
+    tokens.forEach((token) => {
+      const count = haystack.split(token).length - 1;
+      if (count > 0) {
+        score += Math.min(6, count) * 0.8;
+        if (title.includes(token) || file.includes(token)) {
+          score += 1.5;
+        }
+      }
+    });
+
+    if (tokens.length >= 2 && haystack.includes(tokens.slice(0, 3).join(' '))) {
+      score += 3;
+    }
+
+    if (queryMonths.length === 0 && months.length) {
+      score -= 5;
+    }
+
+    const wantsAndil = normalizedQuery.includes('andil')
+      || normalizedQuery.includes('komoditas')
+      || normalizedQuery.includes('penyumbang');
+    if (!wantsAndil && file.toLowerCase().includes('andil')) {
+      score -= 6;
+    }
+
+    if (score > 0) {
+      scored.push({ score, document });
+    }
+  });
+
+  scored.sort((left, right) => right.score - left.score);
+
+  let candidates = scored;
+  if (queryTopics.length) {
+    const filtered = scored.filter((entry) => queryTopics.includes(String(entry.document.topik === undefined ? '' : entry.document.topik)));
+    if (filtered.length) {
+      candidates = filtered;
+    }
+  }
+
+  let selected;
+  if (queryYears.length > 1) {
+    const maxDocs = Math.max(maxDocuments, Math.min(8, queryYears.length * 2));
+    selected = [];
+    const usedIds = new Set();
+
+    queryYears.forEach((year) => {
+      let perYear = 0;
+      for (const entry of candidates) {
+        const id = String(entry.document.id === undefined || entry.document.id === null ? '' : entry.document.id);
+        const primary = (Array.isArray(entry.document.primary_years) ? entry.document.primary_years : []).map((value) => parseInt(value, 10));
+        if (primary.includes(year) && !usedIds.has(id)) {
+          selected.push(entry);
+          usedIds.add(id);
+          perYear += 1;
+          if (perYear >= 2) {
+            break;
+          }
+        }
+      }
+    });
+
+    for (const entry of candidates) {
+      if (selected.length >= maxDocs) {
+        break;
+      }
+      const id = String(entry.document.id === undefined || entry.document.id === null ? '' : entry.document.id);
+      if (!usedIds.has(id)) {
+        selected.push(entry);
+        usedIds.add(id);
+      }
+    }
+    selected = selected.slice(0, maxDocs);
+  } else {
+    selected = candidates.slice(0, maxDocuments);
+  }
+
+  const contextParts = [];
+  const sources = [];
+
+  selected.forEach((entry) => {
+    const document = entry.document;
+    let text = String(document.text === undefined ? '' : document.text);
+    if (text.length > maxCharsPerDocument) {
+      text = text.slice(0, maxCharsPerDocument) + '\n[Dipotong]';
+    }
+    contextParts.push(text);
+    sources.push({
+      id: String(document.id === undefined || document.id === null ? '' : document.id),
+      title: String(document.title === undefined ? '' : document.title),
+      topik: String(document.topik === undefined ? '' : document.topik),
+      file: String(document.file === undefined ? '' : document.file),
+      sheet: String(document.sheet === undefined ? '' : document.sheet),
+      years: Array.isArray(document.primary_years) ? document.primary_years : [],
+      months: Array.isArray(document.months) ? document.months : [],
+      score: Math.round(entry.score * 100) / 100
+    });
+  });
+
+  let context = contextParts.join('\n\n---\n\n');
+  if (context === '') {
+    context = 'Tidak ada data statistik yang cocok dengan pertanyaan pengguna.';
+  }
+  if (yearsAssumed) {
+    context = 'CATATAN: Pengguna tidak menyebut tahun, sehingga data yang ditampilkan adalah tahun '
+      + queryYears.join(', ')
+      + ' (tahun terakhir yang tersedia untuk topik ini). Sebutkan tahun tersebut dalam jawaban.'
+      + '\n\n' + context;
+  }
+  if (missingYears.length) {
+    context = 'PERINGATAN DATA: Tahun ' + missingYears.join(', ') + ' tidak tersedia untuk topik ini. '
+      + 'Jangan mengarang angka untuk tahun tersebut. Tahun yang tersedia: '
+      + (uniqueAvailableYears.length ? uniqueAvailableYears.join(', ') : 'tidak ada')
+      + '.\n\n' + context;
+  }
+
+  sendJson(res, 200, {
+    query,
+    normalized_query: normalizedQuery,
+    topics: queryTopics,
+    years: queryYears,
+    months: queryMonths,
+    available_years: uniqueAvailableYears,
+    missing_years: missingYears,
+    matched: selected.length,
+    context,
+    sources
+  });
+};
