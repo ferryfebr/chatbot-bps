@@ -244,6 +244,86 @@ module.exports = async function handler(req, res) {
     .trim()
     .replace(/\s+/gu, ' ');
 
+  const catalogPattern = /\b(data\s+apa\s+saja|apa\s+saja\s+data|data\s+yang\s+(anda\s+)?miliki|data\s+apa\s+yang\s+(anda\s+)?miliki|data\s+apa\s+yang\s+tersedia|data\s+tersedia|anda\s+(punya|miliki)\s+data|rentang\s+tahun|cakupan\s+data|daftar\s+data|dari\s+tahun\s+berapa|sampai\s+tahun\s+berapa|tahun\s+berapa\s+(saja|ke))\b/;
+  const hasTopicAlias = Object.keys(TOPIC_ALIASES).some((topic) => (
+    TOPIC_ALIASES[topic].some((alias) => normalizedQuery.includes(alias))
+  ));
+  if (!hasTopicAlias && catalogPattern.test(normalizedQuery)) {
+    const catalog = {};
+    const allYears = [];
+
+    documents.forEach((document) => {
+      if (!isObject(document)) {
+        return;
+      }
+      const topics = documentTopics(document);
+      const yearValues = (Array.isArray(document.primary_years) && document.primary_years.length
+        ? document.primary_years
+        : (Array.isArray(document.years) ? document.years : []))
+        .map((year) => parseInt(year, 10))
+        .filter((year) => !Number.isNaN(year));
+
+      yearValues.forEach((year) => allYears.push(year));
+      topics.forEach((topic) => {
+        if (!catalog[topic]) {
+          catalog[topic] = { count: 0, years: new Set(), titles: new Set() };
+        }
+        catalog[topic].count += 1;
+        yearValues.forEach((year) => catalog[topic].years.add(year));
+        if (document.title) {
+          catalog[topic].titles.add(String(document.title));
+        }
+      });
+    });
+
+    const globalYears = [...new Set(allYears)].sort((left, right) => left - right);
+    const formatRange = (yearList) => {
+      if (!yearList.length) {
+        return 'tidak tercatat';
+      }
+      return yearList.length === 1 ? String(yearList[0]) : yearList[0] + '–' + yearList[yearList.length - 1];
+    };
+    const topicKeys = Object.keys(catalog).sort();
+    const catalogLines = topicKeys.map((topic) => {
+      const info = catalog[topic];
+      const yearList = [...info.years].sort((left, right) => left - right);
+      const examples = [...info.titles].slice(0, 3).join('; ');
+      return '- ' + topic + ': ' + info.count + ' dokumen; tahun ' + formatRange(yearList)
+        + (examples !== '' ? '. Contoh: ' + examples : '');
+    });
+
+    const catalogContext = [
+      'KATALOG DATA YANG TERSEDIA:',
+      ...(catalogLines.length ? catalogLines : ['- Belum ada data yang tersedia.']),
+      '',
+      'Rentang tahun keseluruhan: ' + formatRange(globalYears) + '.',
+      'CATATAN: Jawab pertanyaan katalog ini dengan daftar topik dan rentang tahun di atas. Jangan mengarang topik atau tahun yang tidak ada.'
+    ].join('\n');
+
+    sendJson(res, 200, {
+      query,
+      normalized_query: normalizedQuery,
+      topics: topicKeys,
+      years: globalYears,
+      months: [],
+      available_years: globalYears,
+      missing_years: [],
+      matched: documents.length,
+      context: catalogContext,
+      sources: [{
+        id: 'katalog-data',
+        title: 'Katalog data statistik BPS Kabupaten Banggai',
+        topik: 'katalog',
+        file: '',
+        sheet: '',
+        years: globalYears,
+        months: [],
+        score: 0
+      }]
+    });
+    return;
+  }
+
   const yearMatches = [...normalizedQuery.matchAll(/\b(20\d{2})\b/gu)].map((match) => Number(match[1]));
   let queryYears = [...new Set(yearMatches)];
 

@@ -3,9 +3,42 @@
 const { getSql } = require('../lib/db');
 const { prefilterCocok } = require('../lib/prefilter');
 
-const MAX_BODY_BYTES = 4096;
+const MAX_BODY_BYTES = 64 * 1024;
 const MAX_MESSAGE_CHARS = 500;
 const UPSTREAM_TIMEOUT_MS = 55000;
+
+const TOPIC_WORDS = /(inflasi|ihk|harga|kemiskinan|miskin|gini|ketimpangan|pengangguran|tpt|tenaga kerja|penduduk|kependudukan|populasi|pdrb|ekonomi|ipm|pembangunan manusia|harapan hidup|pendidikan)/i;
+const FOLLOW_UP_START = /^(kalau|kalo|bagaimana|gimana|berapa|yang|tahun|untuk|dan|itu|nya|terus|lalu|sedangkan|trus|lanjut|lanjutkan)\b/i;
+const CATALOG_QUERY = /(data\s+apa\s+saja|apa\s+saja\s+data|data\s+(apa\s+)?yang\s+(anda\s+)?miliki|data\s+tersedia|rentang\s+tahun|cakupan\s+data|daftar\s+data|dari\s+tahun\s+berapa|sampai\s+tahun\s+berapa|tahun\s+berapa\s+(saja|ke))/i;
+
+function buildContextualMessage(body) {
+  const message = String(body && body.message ? body.message : '').trim();
+  if (message === '' || !Array.isArray(body.history) || body.history.length === 0) {
+    return message;
+  }
+  if (TOPIC_WORDS.test(message) || CATALOG_QUERY.test(message)) {
+    return message;
+  }
+
+  const isFollowUp = FOLLOW_UP_START.test(message)
+    || (/\b(20\d{2})\b/.test(message) && message.split(/\s+/).length <= 6);
+  if (!isFollowUp) {
+    return message;
+  }
+
+  const previous = [...body.history].reverse().find((item) => {
+    if (!item || item.role !== 'user') {
+      return false;
+    }
+    const content = String(item.content || '').trim();
+    return content !== '' && content !== message && TOPIC_WORDS.test(content);
+  });
+  if (!previous) {
+    return message;
+  }
+
+  return String(previous.content).trim() + ' — lanjutan: ' + message;
+}
 
 const FALLBACK = {
   reply: 'Maaf, layanan sedang sibuk. Silakan coba lagi beberapa saat lagi.',
@@ -167,6 +200,9 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  const outgoingBody = Object.assign({}, body, {
+    message: buildContextualMessage(body)
+  });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
 
@@ -178,7 +214,7 @@ module.exports = async function handler(req, res) {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify(outgoingBody),
       signal: controller.signal
     });
   } catch (error) {
