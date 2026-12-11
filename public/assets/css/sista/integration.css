@@ -766,3 +766,40 @@
     height: 36px;
   }
 }
+
+/* Toast di ponsel: tampil di bawah topbar, bukan menutupi kartu di bawah */
+@media (max-width: 640px) {
+  .toast {
+    top: calc(env(safe-area-inset-top) + 72px);
+    bottom: auto;
+  }
+}
+
+/* Kartu lanjutkan: tumpuk vertikal, tombol penuh, judul maksimal 2 baris */
+@media (max-width: 480px) {
+  .continue-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-2);
+    box-sizing: border-box;
+  }
+
+  .continue-card__info {
+    align-items: flex-start;
+  }
+
+  .continue-card__title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .continue-card__btn {
+    justify-content: center;
+    width: 100%;
+  }
+}
