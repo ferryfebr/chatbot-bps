@@ -45,6 +45,49 @@ const FALLBACK = {
   sources: []
 };
 
+async function maybeAnswerCatalog(req, body) {
+  const message = String(body && body.message ? body.message : '').trim();
+  if (!CATALOG_QUERY.test(message)) {
+    return null;
+  }
+
+  const staticReply = 'Data yang tersedia di SISTA mencakup topik inflasi, IPM, kemiskinan, kependudukan, pengangguran, dan PDRB, dengan rentang tahun 2018–2026.';
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim() || 'https';
+  if (!host) {
+    return { reply: staticReply, sources: [] };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(proto + '://' + host + '/api/statistik-api?q=' + encodeURIComponent(message), {
+      headers: { 'Accept': 'application/json' },
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      return { reply: staticReply, sources: [] };
+    }
+    const data = await response.json();
+    if (!data || typeof data.context !== 'string' || !data.context.includes('KATALOG DATA')) {
+      return { reply: staticReply, sources: [] };
+    }
+    const context = data.context
+      .replace(/^KATALOG DATA YANG TERSEDIA:\s*/i, '')
+      .replace(/\nCATATAN:[\s\S]*$/i, '')
+      .trim();
+    return {
+      reply: 'Berikut data yang tersedia di SISTA:\n\n' + context,
+      sources: Array.isArray(data.sources) ? data.sources : []
+    };
+  } catch (error) {
+    console.error('[api/chat] gagal mengambil katalog:', error && error.message);
+    return { reply: staticReply, sources: [] };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function sendJson(res, status, payload) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -174,6 +217,12 @@ module.exports = async function handler(req, res) {
       reply: 'Pesan maksimal 500 karakter. Mohon ringkas pertanyaan Anda.',
       sources: []
     });
+    return;
+  }
+
+  const catalogAnswer = await maybeAnswerCatalog(req, body);
+  if (catalogAnswer) {
+    sendJson(res, 200, catalogAnswer);
     return;
   }
 
