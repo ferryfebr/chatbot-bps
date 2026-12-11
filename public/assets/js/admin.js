@@ -329,9 +329,10 @@
       var toggleLabel = status === 'approved' ? 'Jadikan draft' : 'Approve';
       var toggleAction = status === 'approved' ? 'draft' : 'approve';
       var years = (item.primary_years && item.primary_years.length ? item.primary_years : item.years || []).join(', ');
+      var topikLabel = item.topik_list && item.topik_list.length ? item.topik_list.join(', ') : (item.topik || '—');
       return '<tr>' +
         '<td><strong>' + esc(item.title) + '</strong><br><span class="muted">' + esc(item.file || item.id) + '</span></td>' +
-        '<td>' + esc(item.topik) + '</td>' +
+        '<td>' + esc(topikLabel) + '</td>' +
         '<td>' + esc(years || '—') + '</td>' +
         '<td>' + badge + '</td>' +
         '<td class="actions">' +
@@ -348,7 +349,22 @@
     var f = statistikForm.elements;
     f.id.value = item ? item.id : '';
     f.title.value = item ? item.title : '';
-    f.topik.value = item ? item.topik : (topikSelect.value || 'kependudukan');
+
+    var selectedTopics = [];
+    if (item) {
+      if (Array.isArray(item.topik_list)) {
+        selectedTopics = item.topik_list.slice();
+      } else if (typeof item.topik === 'string' && item.topik !== '') {
+        selectedTopics = item.topik.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+      }
+    }
+    if (!item) {
+      selectedTopics = [topikSelect && topikSelect.value ? topikSelect.value : 'kependudukan'];
+    }
+    Array.prototype.forEach.call(f.topik.options, function (option) {
+      option.selected = selectedTopics.indexOf(option.value) >= 0;
+    });
+
     f.file.value = item ? item.file : '';
     f.sheet.value = item ? item.sheet : '';
     f.years.value = item && item.years ? item.years.join(', ') : '';
@@ -362,10 +378,16 @@
   statistikForm.addEventListener('submit', function (event) {
     event.preventDefault();
     var f = statistikForm.elements;
+    var topikValues = [];
+    Array.prototype.forEach.call(f.topik.options, function (option) {
+      if (option.selected && option.value !== '') {
+        topikValues.push(option.value);
+      }
+    });
     var item = {
       id: f.id.value,
       title: f.title.value,
-      topik: f.topik.value,
+      topik: topikValues,
       file: f.file.value,
       sheet: f.sheet.value,
       years: f.years.value,
@@ -423,8 +445,20 @@
     if (!f.file.value) {
       f.file.value = data.filename || '';
     }
-    if (f.id.value === '' && data.topik) {
-      f.topik.value = data.topik;
+    if (f.id.value === '') {
+      var detectedTopics = [];
+      if (Array.isArray(data.topik_list)) {
+        detectedTopics = data.topik_list.slice();
+      } else if (Array.isArray(data.topik)) {
+        detectedTopics = data.topik.slice();
+      } else if (typeof data.topik === 'string' && data.topik !== '') {
+        detectedTopics = data.topik.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+      }
+      if (detectedTopics.length) {
+        Array.prototype.forEach.call(f.topik.options, function (option) {
+          option.selected = detectedTopics.indexOf(option.value) >= 0;
+        });
+      }
     }
     if (data.parts && data.parts.length === 1 && !f.sheet.value) {
       f.sheet.value = data.parts[0].name || '';
@@ -476,6 +510,14 @@
     setBusy(uploadBtn, true);
     setBusy(uploadImportBtn, true);
     uploadInfo.textContent = 'Mengunggah dan mengaktifkan dataset...';
+    var selectedTopics = [];
+    if (uploadTopik) {
+      Array.prototype.forEach.call(uploadTopik.options, function (option) {
+        if (option.selected && option.value !== '') {
+          selectedTopics.push(option.value);
+        }
+      });
+    }
     fileToBase64(file)
       .then(function (base64) {
         return api('/api/admin/upload-api', {
@@ -484,7 +526,7 @@
             filename: file.name,
             data: base64,
             import: true,
-            topik: uploadTopik ? uploadTopik.value : ''
+            topik: selectedTopics
           }
         });
       })

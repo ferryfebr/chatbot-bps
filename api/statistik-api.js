@@ -91,6 +91,17 @@ function toArray(value) {
   return [];
 }
 
+function documentTopics(document) {
+  const value = document && document.topik;
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter((item) => item !== '');
+  }
+  if (typeof value === 'string') {
+    return value.split(/[,;]+/).map((item) => item.trim()).filter((item) => item !== '');
+  }
+  return [];
+}
+
 async function loadManualFromDb() {
   try {
     const { getSql } = require('../lib/db');
@@ -119,16 +130,24 @@ async function loadManualFromDb() {
         if (!enriched.months.length) {
           enriched.months = detectMonths(textSlice);
         }
-        if (!enriched.topik || !Object.prototype.hasOwnProperty.call(TOPIC_ALIASES, enriched.topik)) {
-          enriched.topik = detectedTopic || enriched.topik || '';
-        } else if (detectedTopic && detectedTopic !== enriched.topik) {
-          const aliases = TOPIC_ALIASES[enriched.topik] || [];
+        const topics = documentTopics(enriched);
+        if (!topics.length) {
+          if (detectedTopic) {
+            topics.push(detectedTopic);
+          }
+        } else if (detectedTopic && !topics.includes(detectedTopic)) {
           const hayLower = hay.toLowerCase();
-          const mentioned = aliases.some((alias) => hayLower.includes(alias));
+          const mentioned = topics.some((topic) => (TOPIC_ALIASES[topic] || []).some((alias) => hayLower.includes(alias)));
           if (!mentioned) {
-            enriched.topik = detectedTopic;
+            if (topics.length === 1) {
+              topics[0] = detectedTopic;
+            } else {
+              topics.push(detectedTopic);
+            }
           }
         }
+        enriched.topik_list = topics;
+        enriched.topik = topics.join(',');
         return enriched;
       })
     };
@@ -280,7 +299,8 @@ module.exports = async function handler(req, res) {
     if (!isObject(document)) {
       return;
     }
-    if (queryTopics.length && !queryTopics.includes(String(document.topik === undefined ? '' : document.topik))) {
+    const topics = documentTopics(document);
+    if (queryTopics.length && !topics.some((topic) => queryTopics.includes(topic))) {
       return;
     }
     (Array.isArray(document.primary_years) ? document.primary_years : []).forEach((year) => {
@@ -309,14 +329,14 @@ module.exports = async function handler(req, res) {
     const title = String(document.title === undefined ? '' : document.title);
     const file = String(document.file === undefined ? '' : document.file);
     const sheet = String(document.sheet === undefined ? '' : document.sheet);
-    const topic = String(document.topik === undefined ? '' : document.topik);
+    const docTopics = documentTopics(document);
     const primaryYears = (Array.isArray(document.primary_years) ? document.primary_years : []).map((year) => parseInt(year, 10));
     const allYears = (Array.isArray(document.years) ? document.years : []).map((year) => parseInt(year, 10));
     const months = (Array.isArray(document.months) ? document.months : []).map((month) => String(month));
 
     let score = 0;
 
-    if (queryTopics.includes(topic)) {
+    if (docTopics.some((topic) => queryTopics.includes(topic))) {
       score += 12;
     }
 
@@ -374,7 +394,7 @@ module.exports = async function handler(req, res) {
 
   let candidates = scored;
   if (queryTopics.length) {
-    const filtered = scored.filter((entry) => queryTopics.includes(String(entry.document.topik === undefined ? '' : entry.document.topik)));
+    const filtered = scored.filter((entry) => documentTopics(entry.document).some((topic) => queryTopics.includes(topic)));
     if (filtered.length) {
       candidates = filtered;
     }
@@ -430,7 +450,7 @@ module.exports = async function handler(req, res) {
       const monthValues = Array.isArray(document.months) ? document.months : [];
       const header = [
         'SUMBER: ' + String(document.file || document.title || '-'),
-        'TOPIK: ' + String(document.topik || '-'),
+        'TOPIK: ' + (documentTopics(document).join(', ') || '-'),
         'SHEET: ' + String(document.sheet || '-'),
         'TAHUN: ' + (yearValues.length ? yearValues.join(', ') : '-'),
         'BULAN: ' + (monthValues.length ? monthValues.join(', ') : '-')
@@ -444,7 +464,8 @@ module.exports = async function handler(req, res) {
     sources.push({
       id: String(document.id === undefined || document.id === null ? '' : document.id),
       title: String(document.title === undefined ? '' : document.title),
-      topik: String(document.topik === undefined ? '' : document.topik),
+      topik: documentTopics(document).join(','),
+      topik_list: documentTopics(document),
       file: String(document.file === undefined ? '' : document.file),
       sheet: String(document.sheet === undefined ? '' : document.sheet),
       years: Array.isArray(document.primary_years) ? document.primary_years : [],

@@ -60,9 +60,15 @@ module.exports = async function handler(req, res) {
 
     const ext = path.extname(filename).slice(1).toLowerCase();
     const importMode = body.import === true || body.import === 1 || body.import === '1' || body.import === 'true';
-    const requestedTopic = typeof body.topik === 'string' ? body.topik.trim().slice(0, 40) : '';
-    if (requestedTopic !== '' && !store.TOPICS.includes(requestedTopic)) {
-      throw new HttpError(422, 'Topik tidak valid.');
+    const requestedTopics = [];
+    const rawTopics = Array.isArray(body.topik)
+      ? body.topik
+      : (typeof body.topik === 'string' ? body.topik.split(/[,;]+/) : []);
+    for (const value of rawTopics) {
+      const topic = String(value).trim();
+      if (topic !== '' && store.TOPICS.includes(topic) && !requestedTopics.includes(topic)) {
+        requestedTopics.push(topic);
+      }
     }
 
     let parts;
@@ -96,6 +102,9 @@ module.exports = async function handler(req, res) {
 
     const preview = previewBlocks.join('\n\n');
     const meta = dataset.detectMeta(filename, preview);
+    const previewTopics = requestedTopics.length
+      ? requestedTopics.slice()
+      : (store.TOPICS.includes(meta.topik) ? [meta.topik] : []);
 
     if (!importMode) {
       await store.audit(session.u, ip, 'upload_ekstrak', filename + ' (' + ext + ')');
@@ -105,7 +114,8 @@ module.exports = async function handler(req, res) {
         text: preview,
         rows: totalRows,
         parts: partInfo,
-        topik: meta.topik,
+        topik: previewTopics.join(','),
+        topik_list: previewTopics,
         years: meta.years,
         primary_years: meta.primary_years,
         months: meta.months
@@ -114,11 +124,13 @@ module.exports = async function handler(req, res) {
     }
 
     let status = typeof body.status === 'string' && body.status.toLowerCase() === 'draft' ? 'draft' : 'approved';
-    let topik = requestedTopic || meta.topik;
+    let topics = requestedTopics.length
+      ? requestedTopics.slice()
+      : (store.TOPICS.includes(meta.topik) ? [meta.topik] : []);
     const warnings = [];
 
-    if (topik === '') {
-      topik = 'kependudukan';
+    if (topics.length === 0) {
+      topics = ['kependudukan'];
       status = 'draft';
       warnings.push('Topik tidak terdeteksi otomatis. Dokumen disimpan sebagai draft; pilih topik yang benar lalu approve.');
     }
@@ -126,7 +138,7 @@ module.exports = async function handler(req, res) {
     const baseTitle = path.basename(filename, path.extname(filename)).trim() || 'Dataset';
     const entries = dataset.buildEntries(parts, {
       baseTitle,
-      topik,
+      topik: topics,
       file: filename,
       years: meta.years,
       primary_years: meta.primary_years,
@@ -144,7 +156,7 @@ module.exports = async function handler(req, res) {
       session.u,
       ip,
       'statistik_impor',
-      filename + ' topik=' + topik + ' status=' + status + ' tersimpan=' + result.saved + ' duplikat=' + result.skipped
+      filename + ' topik=' + topics.join('+') + ' status=' + status + ' tersimpan=' + result.saved + ' duplikat=' + result.skipped
     );
 
     sendJson(res, 200, {
@@ -155,7 +167,8 @@ module.exports = async function handler(req, res) {
       duplicates: result.duplicates,
       ids: result.ids,
       status,
-      topik,
+      topik: topics.join(','),
+      topik_list: topics,
       rows: totalRows,
       warnings
     });

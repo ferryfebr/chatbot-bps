@@ -138,28 +138,26 @@
           <div class="panel-head">
             <div>
               <h2>Dataset statistik RAG</h2>
-              <p>Dokumen tambahan untuk <code>api/statistik.php</code>. Disimpan di <code>data/statistik_manual.json</code>, tidak menimpa dataset hasil build. Hanya status <b>approved</b> yang dipakai retrieval.</p>
-              <p class="muted">Upload langsung aktif tanpa rebuild. Mendukung CSV/TSV/TXT/XLSX/XLS/PDF; XLSX multi-sheet otomatis dipecah per sheet.</p>
+              <p>Dokumen tambahan untuk database online. Satu dokumen boleh punya lebih dari satu topik. Hanya status <b>approved</b> yang dipakai retrieval.</p>
+              <p class="muted">Upload langsung aktif tanpa rebuild. Mendukung CSV/TSV/TXT/XLSX/XLS, maks 3 MB. XLSX multi-sheet otomatis dipecah per sheet.</p>
             </div>
             <button type="button" class="btn btn-primary" data-new="statistik">Tambah manual</button>
           </div>
 
           <div class="upload-row">
-            <input type="file" id="uploadInput" accept=".csv,.tsv,.txt,.xlsx,.xls,.pdf" />
-            <select id="uploadTopik">
-              <option value="">Topik: deteksi otomatis</option>
-            </select>
+            <input type="file" id="uploadInput" accept=".csv,.tsv,.txt,.xlsx,.xls" />
+            <select id="uploadTopik" multiple size="4" title="Tahan Ctrl/Cmd untuk memilih lebih dari satu topik"></select>
             <button type="button" class="btn btn-primary" id="uploadImportBtn">Upload &amp; aktifkan</button>
             <button type="button" class="btn btn-ghost" id="uploadBtn">Ekstrak &amp; edit</button>
           </div>
-          <span class="muted" id="uploadInfo">Maks 5 MB. File langsung disimpan dan dipakai chatbot setelah diunggah. Jika topik tidak terdeteksi, dokumen disimpan sebagai draft.</span>
+          <span class="muted" id="uploadInfo">Maks 3 MB. Pilih topik (boleh lebih dari satu) atau kosongkan untuk deteksi otomatis. Tahan Ctrl/Cmd untuk memilih beberapa topik. Jika topik tidak terdeteksi, dokumen disimpan sebagai draft.</span>
 
           <form class="editor" id="statistikForm" hidden>
             <input type="hidden" name="id" />
             <div class="grid-2">
               <label><span>Judul</span><input type="text" name="title" maxlength="300" required /></label>
-              <label><span>Topik</span>
-                <select name="topik" id="topikSelect"></select>
+              <label><span>Topik (boleh lebih dari satu)</span>
+                <select name="topik" id="topikSelect" multiple size="6" title="Tahan Ctrl/Cmd untuk memilih lebih dari satu topik"></select>
               </label>
             </div>
             <div class="grid-3">
@@ -198,6 +196,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/assets/js/admin.js?v=2"></script>
+  <script src="/assets/js/admin.js?v=3"></script>
 </body>
 </html>
