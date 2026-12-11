@@ -72,7 +72,7 @@
           </button>
           <h1 class="topbar__title" id="desktopHeading">Beranda</h1>
         </div>
-        <div class="status-pill" aria-label="SISTA siap membantu">
+        <div class="status-pill" id="statusPill" aria-label="SISTA siap membantu" hidden>
           <span class="status-pill__dot" aria-hidden="true"></span>
           <span aria-hidden="true">SISTA siap membantu</span>
         </div>
@@ -226,16 +226,6 @@
             </svg>
           </button>
         </div>
-        <label class="setting-row">
-          <span>
-            <strong>Tema gelap</strong>
-            <small>Nyaman untuk malam hari</small>
-          </span>
-          <span class="switch">
-            <input type="checkbox" id="themeToggle">
-            <span></span>
-          </span>
-        </label>
         <button class="danger-btn" id="clearHistoryBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 7h16M9 7V4.5h6V7m-8 0 .8 12.5h8.4L17 7M10 11v5M14 11v5"/>
@@ -253,7 +243,7 @@
   </div>
 
   <script src="assets/js/config.js"></script>
-  <script src="assets/js/chat.js"></script>
+  <script src="assets/js/chat.js?v=2"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/js/vendor/three.min.js" defer></script>
   <script src="assets/maskot/sista-mascot.js" defer></script>

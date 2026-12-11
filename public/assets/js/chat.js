@@ -36,6 +36,7 @@
   var settingsOverlay = document.getElementById('settingsOverlay');
   var settingsClose = document.getElementById('settingsClose');
   var themeToggle = document.getElementById('themeToggle');
+  var statusPill = document.getElementById('statusPill');
   var clearHistoryBtn = document.getElementById('clearHistoryBtn');
   var resumeCard = document.getElementById('resumeCard');
   var resumeTitle = document.getElementById('resumeTitle');
@@ -569,6 +570,7 @@ state.store.sessions = state.store.sessions.slice(0, 30);
   function showHome() {
     homeView.hidden = false;
     chatView.hidden = true;
+    if (statusPill) statusPill.hidden = true;
     if (desktopHeading) desktopHeading.textContent = 'Beranda';
     renderResume();
     renderHistory();
@@ -578,6 +580,7 @@ state.store.sessions = state.store.sessions.slice(0, 30);
   function showChat(session) {
     homeView.hidden = true;
     chatView.hidden = false;
+    if (statusPill) statusPill.hidden = false;
     if (desktopHeading) desktopHeading.textContent = session.title || 'Percakapan';
     renderMessages(session);
     requestAnimationFrame(scrollBottom);
@@ -815,14 +818,7 @@ state.store.sessions = state.store.sessions.slice(0, 30);
   }
 
   function initTheme() {
-    var saved = '';
-    try {
-      saved = localStorage.getItem('sista-theme') || '';
-    } catch (error) {
-      saved = '';
-    }
-    if (!saved) saved = 'light';
-    applyTheme(saved);
+    applyTheme('light');
   }
 
   function toast(message) {
