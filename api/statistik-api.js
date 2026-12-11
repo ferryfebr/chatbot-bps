@@ -491,6 +491,15 @@ module.exports = async function handler(req, res) {
       + '.\n\n' + context;
   }
 
+  const presentationNotes = [
+    'CATATAN WILAYAH: "Luwuk", "Luwuk Banggai", "Banggai", dan "Kabupaten Banggai" dianggap satu ruang lingkup yang sama. Jangan menganggap Luwuk sebagai wilayah lain atau tidak relevan.',
+    'CATATAN PENYAJIAN: Jika data memuat persentase dan angka absolut (jumlah/jiwa/orang), sebutkan keduanya. Jika hanya persentase yang tersedia, sebutkan persentase dan nyatakan angka absolutnya tidak tersedia. Jangan menghitung atau mengarang angka absolut yang tidak tertulis di data.'
+  ].join('\n');
+
+  if (selected.length) {
+    context = presentationNotes + '\n\n' + context;
+  }
+
   sendJson(res, 200, {
     query,
     normalized_query: normalizedQuery,
