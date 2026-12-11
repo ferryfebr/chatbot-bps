@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { detectTopic, detectYears, detectMonths } = require('../lib/dataset');
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const STATISTIK_FILE = path.join(DATA_DIR, 'statistik.json');
@@ -15,7 +16,7 @@ const MONTH_NAMES = [
 const TOPIC_ALIASES = {
   inflasi: ['inflasi', 'harga', 'ihk', 'konsumen', 'm-to-m', 'y-on-y', 'y-to-d', 'inflation', 'cpi'],
   ipm: ['ipm', 'pembangunan manusia', 'harapan hidup', 'pendidikan', 'hdi', 'human development'],
-  kemiskinan: ['miskin', 'kemiskinan', 'garis kemiskinan', 'gini', 'rasio gini', 'ratio gini', 'ketimpangan', 'p1', 'p2', 'poverty', 'poor'],
+  kemiskinan: ['miskin', 'kemiskinan', 'garis kemiskinan', 'gini', 'gini ratio', 'rasio gini', 'ratio gini', 'indeks gini', 'indeks gini rasio', 'ketimpangan', 'ketimpangan pendapatan', 'distribusi pendapatan', 'p1', 'p2', 'poverty', 'poor'],
   pengangguran: ['pengangguran', 'tpt', 'kerja', 'tenaga kerja', 'unemployment', 'unemployed', 'jobless'],
   kependudukan: ['penduduk', 'pddk', 'kependudukan', 'kecamatan', 'kepadatan', 'rasio jenis kelamin', 'rasio jk', 'laju pertumbuhan', 'populasi', 'warga', 'tinggal', 'jiwa', 'population', 'people', 'residents'],
   pdrb: ['pdrb', 'lapangan usaha', 'ekonomi', 'produk domestik regional bruto', 'grdp', 'gdp']
@@ -97,11 +98,39 @@ async function loadManualFromDb() {
     const rows = await sql`SELECT id, title, topik, file, sheet, years, primary_years, months, text, status
       FROM statistik_manual ORDER BY created_at ASC`;
     return {
-      documents: rows.map((row) => Object.assign({}, row, {
-        years: toArray(row.years),
-        primary_years: toArray(row.primary_years),
-        months: toArray(row.months)
-      }))
+      documents: rows.map((row) => {
+        const enriched = Object.assign({}, row, {
+          years: toArray(row.years),
+          primary_years: toArray(row.primary_years),
+          months: toArray(row.months)
+        });
+        const nameHay = [enriched.title, enriched.file, enriched.sheet].filter(Boolean).join(' ');
+        const textSlice = String(enriched.text || '').slice(0, 60000);
+        const hay = nameHay + ' ' + textSlice;
+        const detectedYears = detectYears(hay);
+        const detectedTopic = detectTopic(nameHay, textSlice);
+
+        if (!enriched.years.length) {
+          enriched.years = detectedYears;
+        }
+        if (!enriched.primary_years.length) {
+          enriched.primary_years = detectedYears;
+        }
+        if (!enriched.months.length) {
+          enriched.months = detectMonths(textSlice);
+        }
+        if (!enriched.topik || !Object.prototype.hasOwnProperty.call(TOPIC_ALIASES, enriched.topik)) {
+          enriched.topik = detectedTopic || enriched.topik || '';
+        } else if (detectedTopic && detectedTopic !== enriched.topik) {
+          const aliases = TOPIC_ALIASES[enriched.topik] || [];
+          const hayLower = hay.toLowerCase();
+          const mentioned = aliases.some((alias) => hayLower.includes(alias));
+          if (!mentioned) {
+            enriched.topik = detectedTopic;
+          }
+        }
+        return enriched;
+      })
     };
   } catch (error) {
     console.error('[api/statistik] DB gagal, fallback ke JSON:', error && error.message);
@@ -279,6 +308,7 @@ module.exports = async function handler(req, res) {
     const text = String(document.text === undefined ? '' : document.text);
     const title = String(document.title === undefined ? '' : document.title);
     const file = String(document.file === undefined ? '' : document.file);
+    const sheet = String(document.sheet === undefined ? '' : document.sheet);
     const topic = String(document.topik === undefined ? '' : document.topik);
     const primaryYears = (Array.isArray(document.primary_years) ? document.primary_years : []).map((year) => parseInt(year, 10));
     const allYears = (Array.isArray(document.years) ? document.years : []).map((year) => parseInt(year, 10));
@@ -308,13 +338,13 @@ module.exports = async function handler(req, res) {
       }
     });
 
-    const haystack = (title + ' ' + file + ' ' + text).toLowerCase();
+    const haystack = (title + ' ' + file + ' ' + sheet + ' ' + text).toLowerCase();
 
     tokens.forEach((token) => {
       const count = haystack.split(token).length - 1;
       if (count > 0) {
         score += Math.min(6, count) * 0.8;
-        if (title.includes(token) || file.includes(token)) {
+        if (title.toLowerCase().includes(token) || file.toLowerCase().includes(token) || sheet.toLowerCase().includes(token)) {
           score += 1.5;
         }
       }
@@ -393,6 +423,20 @@ module.exports = async function handler(req, res) {
   selected.forEach((entry) => {
     const document = entry.document;
     let text = String(document.text === undefined ? '' : document.text);
+    if (!/^SUMBER:/i.test(text.trimStart())) {
+      const yearValues = Array.isArray(document.primary_years) && document.primary_years.length
+        ? document.primary_years
+        : (Array.isArray(document.years) ? document.years : []);
+      const monthValues = Array.isArray(document.months) ? document.months : [];
+      const header = [
+        'SUMBER: ' + String(document.file || document.title || '-'),
+        'TOPIK: ' + String(document.topik || '-'),
+        'SHEET: ' + String(document.sheet || '-'),
+        'TAHUN: ' + (yearValues.length ? yearValues.join(', ') : '-'),
+        'BULAN: ' + (monthValues.length ? monthValues.join(', ') : '-')
+      ].join('\n');
+      text = header + '\n\n' + text;
+    }
     if (text.length > maxCharsPerDocument) {
       text = text.slice(0, maxCharsPerDocument) + '\n[Dipotong]';
     }
