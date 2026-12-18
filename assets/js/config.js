@@ -1,5 +1,5 @@
 window.SAPA_CONFIG = {
-  webhookUrl: 'api/chat-api',
+  webhookUrl: 'api/chat.php',
   timeoutMs: 60000,
   storageKey: 'sista-chat-v1',
   historyTtlDays: 5,
