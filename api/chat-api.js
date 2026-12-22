@@ -3,7 +3,7 @@
 const { getSql } = require('../lib/db');
 const { prefilterCocok } = require('../lib/prefilter');
 const { buildChart, buildKondef } = require('../lib/chart');
-const { buildFastAnswer } = require('../lib/fast-answer');
+const { buildFastAnswer, isComparisonIntent } = require('../lib/fast-answer');
 const { attachChart } = require('../lib/comparison');
 const { fetchComparisonRows } = require('../lib/comparison-store');
 
@@ -359,8 +359,17 @@ module.exports = async function handler(req, res) {
   const contextualMessage = buildContextualMessage(body);
   const preferredYears = Array.from(new Set(Array.from(String(message).matchAll(/\b(20\d{2})\b/g), (m) => Number(m[1])))).sort((a, b) => a - b);
 
+  let preloadedComparisonRows = null;
+  if (isComparisonIntent(contextualMessage)) {
+    try {
+      preloadedComparisonRows = await fetchComparisonRows();
+    } catch (error) {
+      preloadedComparisonRows = null;
+    }
+  }
+
   let data;
-  const fastAnswer = buildFastAnswer(contextualMessage, preferredYears);
+  const fastAnswer = buildFastAnswer(contextualMessage, preferredYears, preloadedComparisonRows);
   if (fastAnswer) {
     data = { reply: fastAnswer.reply, sources: [] };
   } else {
@@ -436,7 +445,7 @@ module.exports = async function handler(req, res) {
     delete data.kondef;
   } else {
     const baseChart = buildChart(contextualMessage, data.sources, preferredYears);
-    const comparisonRows = baseChart ? await fetchComparisonRows() : null;
+    const comparisonRows = preloadedComparisonRows !== null ? preloadedComparisonRows : (baseChart ? await fetchComparisonRows() : null);
     const chart = baseChart ? attachChart(baseChart, comparisonRows) : baseChart;
     if (chart) {
       data.chart = chart;
