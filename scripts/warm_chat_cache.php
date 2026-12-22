@@ -17,6 +17,7 @@ $questions = [
     'Bagaimana kondisi kemiskinan Kabupaten Banggai terbaru?',
     'Berapa IPM Kabupaten Banggai terbaru?',
     'Berapa inflasi Kabupaten Banggai terbaru?',
+    'Berapa inflasi M-to-M Kabupaten Banggai terbaru?',
     'Berapa PDRB Kabupaten Banggai terbaru?',
     'Berapa tingkat pengangguran terbuka (TPT) Kabupaten Banggai terbaru?',
     'Berapa rasio jenis kelamin Kabupaten Banggai tahun 2026?',

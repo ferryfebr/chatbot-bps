@@ -18,7 +18,7 @@ window.SAPA_CONFIG = {
       icon: 'heart'
     },
     {
-      label: 'IPM',
+      label: 'IPM (Indeks Pembangunan Manusia)',
       hint: 'Pembangunan manusia',
       prompt: 'Berapa IPM Kabupaten Banggai terbaru?',
       icon: 'award'
@@ -26,17 +26,17 @@ window.SAPA_CONFIG = {
     {
       label: 'Inflasi',
       hint: 'Indikator bulanan',
-      prompt: 'Berapa inflasi Kabupaten Banggai terbaru?',
+      prompt: 'Berapa inflasi M-to-M Kabupaten Banggai terbaru?',
       icon: 'trend'
     },
     {
-      label: 'PDRB',
+      label: 'PDRB (Produk Domestik Regional Bruto)',
       hint: 'Ekonomi wilayah',
       prompt: 'Berapa PDRB Kabupaten Banggai terbaru?',
       icon: 'chart'
     },
     {
-      label: 'TPT',
+      label: 'TPT (Tingkat Pengangguran Terbuka)',
       hint: 'Tingkat pengangguran',
       prompt: 'Berapa tingkat pengangguran terbuka (TPT) Kabupaten Banggai terbaru?',
       icon: 'briefcase'
