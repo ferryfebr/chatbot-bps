@@ -404,7 +404,7 @@ function chart_detect_topic(string $message, array $sources = []): ?string
         return 'inflasi';
     }
     if (preg_match('/\b(penduduk|kependudukan|kecamatan|kepadatan|populasi|warga|jiwa|population|residents)\b/u', $q)
-        || str_contains($q, 'rasio jenis kelamin') || str_contains($q, 'laju pertumbuhan')) {
+        || str_contains($q, 'rasio jenis kelamin') || str_contains($q, 'sex ratio') || str_contains($q, 'laju pertumbuhan')) {
         return 'kependudukan';
     }
     return chart_topic_from_sources($sources);
@@ -667,6 +667,86 @@ function chart_extract_vertical_series(array $doc): array
     return $item ? [$item] : [];
 }
 
+function chart_rasio_manual_chart(string $message, array $preferredYears = []): ?array
+{
+    $banggai = [];
+    $sulteng = [];
+    foreach (chart_load_manual_documents() as $doc) {
+        $title = trim((string) ($doc['title'] ?? ''));
+        if (preg_match('/^Rasio Jenis Kelamin Menurut Kabupaten[_\s\/]+Kota,?\s*(20\d{2})$/iu', $title, $m) !== 1) {
+            continue;
+        }
+        $year = (int) $m[1];
+        $text = (string) ($doc['text'] ?? '');
+        foreach (preg_split('/\r\n|\r|\n/', $text) ?: [] as $line) {
+            if (!str_contains($line, '|')) {
+                continue;
+            }
+            $parts = array_map('trim', explode('|', $line, 2));
+            if (count($parts) < 2) {
+                continue;
+            }
+            $name = chart_norm($parts[0]);
+            $value = chart_parse_number($parts[1]);
+            if ($value === null) {
+                continue;
+            }
+            if ($name === 'banggai') {
+                $banggai[$year] = $value;
+            } elseif ($name === 'sulawesi tengah' || $name === 'provinsi sulawesi tengah') {
+                $sulteng[$year] = $value;
+            }
+        }
+    }
+    if (count($banggai) < 2) {
+        return null;
+    }
+    ksort($banggai);
+    $years = array_keys($banggai);
+    $labels = array_map('strval', $years);
+    $bangValues = [];
+    $sultValues = [];
+    foreach ($years as $year) {
+        $bangValues[] = $banggai[$year];
+        $sultValues[] = $sulteng[$year] ?? null;
+    }
+    $series = [];
+    $series[] = ['name' => 'Kabupaten Banggai', 'values' => $bangValues];
+    if (count(array_filter($sultValues, static fn($value) => $value !== null)) >= 2) {
+        $series[] = ['name' => 'Sulawesi Tengah', 'values' => $sultValues];
+    }
+    $askedYears = $preferredYears !== [] ? $preferredYears : chart_detect_years($message);
+    $highlightYears = [];
+    if ($askedYears) {
+        foreach ($askedYears as $year) {
+            if (in_array((int) $year, $years, true)) {
+                $highlightYears[] = (int) $year;
+            }
+        }
+    } else {
+        $highlightYears[] = (int) $years[count($years) - 1];
+    }
+    $highlightYears = array_values(array_unique($highlightYears));
+    $highlightIndexes = [];
+    foreach ($highlightYears as $year) {
+        $index = array_search($year, $years, true);
+        if ($index !== false) {
+            $highlightIndexes[] = (int) $index;
+        }
+    }
+    return [
+        'title' => 'Rasio Jenis Kelamin Kabupaten Banggai vs Sulawesi Tengah',
+        'unit' => 'Per 100 Perempuan',
+        'axis' => 'year',
+        'labels' => $labels,
+        'series' => $series,
+        'indicator_keys' => [],
+        'highlightIndexes' => $highlightIndexes,
+        'highlightLabel' => implode(', ', array_map('strval', $highlightYears)),
+        'concept_id' => 'rasio_jenis_kelamin',
+    ];
+}
+
 function chart_kependudukan_series(string $message, array $preferredYears = []): ?array
 {
     $q = chart_norm($message);
@@ -684,7 +764,7 @@ function chart_kependudukan_series(string $message, array $preferredYears = []):
         $metric = 'laju';
         $metricLabel = 'Laju Pertumbuhan Penduduk';
         $unit = 'Persen';
-    } elseif (str_contains($q, 'rasio') || str_contains($q, 'jenis kelamin')) {
+    } elseif (str_contains($q, 'rasio') || str_contains($q, 'jenis kelamin') || str_contains($q, 'sex ratio')) {
         $metric = 'rasio';
         $metricLabel = 'Rasio Jenis Kelamin';
         $unit = 'Per 100 Perempuan';
@@ -756,6 +836,12 @@ function chart_kependudukan_series(string $message, array $preferredYears = []):
         if (str_contains(' ' . $q . ' ', $needle) && strlen($key) > $bestLen) {
             $regionKey = (string) $key;
             $bestLen = strlen($key);
+        }
+    }
+    if ($metric === 'rasio' && $regionKey === 'kabupaten banggai') {
+        $manualRasio = chart_rasio_manual_chart($message, $preferredYears);
+        if ($manualRasio !== null) {
+            return $manualRasio;
         }
     }
     if (!isset($data[$regionKey])) {
@@ -1279,7 +1365,21 @@ function chart_pick_generic_series(string $topic, string $message, array $source
         }
     }
 
+    $topicMacroKeys = [
+        'kemiskinan' => ['kemiskinan_pct', 'jumlah_miskin', 'p1', 'p2', 'garis_kemiskinan', 'gini_ratio', 'hampir_miskin', 'aspiring_middle_class', 'kelas_menengah'],
+        'pengangguran' => ['tpt', 'tpak'],
+        'pdrb' => ['pertumbuhan_ekonomi', 'pdrb_perkapita', 'pdrb_adhb', 'pdrb_adhk'],
+        'ipm' => ['ipm', 'uhh', 'hls', 'rls', 'pengeluaran_perkapita'],
+        'kependudukan' => ['jumlah_penduduk_macro', 'pertumbuhan_penduduk'],
+    ];
     foreach (chart_macro_series() as $macro) {
+        $macroKey = (string) ($macro['key'] ?? '');
+        if (isset($topicMacroKeys[$topic])) {
+            $allowedKeys = $topicMacroKeys[$topic];
+            if (!in_array($macroKey, $allowedKeys, true) && !($topic === 'pdrb' && str_starts_with($macroKey, 'pdrb_'))) {
+                continue;
+            }
+        }
         $candidates[] = $macro;
     }
     if (!$candidates) {
@@ -1317,6 +1417,18 @@ function chart_pick_generic_series(string $topic, string $message, array $source
             $requiredKey = 'pdrb_perkapita';
         } elseif (str_contains($q, 'pertumbuhan ekonomi')) {
             $requiredKey = 'pertumbuhan_ekonomi';
+        }
+    } elseif ($topic === 'kependudukan') {
+        if (str_contains($q, 'kepadatan')) {
+            $requiredKey = 'kepadatan_penduduk';
+        } elseif (str_contains($q, 'rasio') || str_contains($q, 'jenis kelamin')) {
+            $requiredKey = 'rasio_jenis_kelamin';
+        } elseif (str_contains($q, 'persentase') || str_contains($q, 'porsi') || str_contains($q, 'distribusi')) {
+            $requiredKey = 'persentase_penduduk';
+        } elseif (str_contains($q, 'laju') || str_contains($q, 'pertumbuhan')) {
+            $requiredKey = 'pertumbuhan_penduduk';
+        } else {
+            $requiredKey = 'jumlah_penduduk_macro';
         }
     } elseif ($topic === 'ipm') {
         if (str_contains($q, 'umur harapan hidup') || preg_match('/\buhh\b/u', $q)) {
@@ -1579,6 +1691,10 @@ function chart_build(string $message, array $sources = [], array $preferredYears
     if (preg_match('/\b(ekstrem|ekstrim)\b/iu', $message)) {
         return null;
     }
+    if (preg_match('/\b(?:kecamatan|distrik)\b/iu', $message)
+        && preg_match('/\b(?:terbanyak|tertinggi|terendah|terkecil|terbesar|paling\s+(?:banyak|tinggi|rendah|kecil|besar|sedikit))\b/iu', $message)) {
+        return null;
+    }
     $topic = chart_detect_topic($message, $sources);
     if ($topic === null) {
         return null;
@@ -1724,6 +1840,7 @@ function chart_kondef_build(string $message, ?array $chart): ?array
         'kependudukan_laju' => 'laju-pertumbuhan-penduduk',
         'pertumbuhan_penduduk' => 'laju-pertumbuhan-penduduk',
         'kependudukan_rasio' => 'rasio-jenis-kelamin',
+        'rasio_jenis_kelamin' => 'rasio-jenis-kelamin',
         'inflasi_yoy' => 'inflasi-yoy',
         'inflasi_mtm' => 'inflasi-mtm',
         'inflasi_ytd' => 'inflasi-ytd',

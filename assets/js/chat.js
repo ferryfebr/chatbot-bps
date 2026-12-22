@@ -490,17 +490,19 @@ var fallback = [
     chartCounter += 1;
     var uid = 'sistaChart' + chartCounter;
     var compact = typeof window !== 'undefined' && window.innerWidth <= 640;
-    var W = compact ? 310 : 440;
-    var H = compact ? 206 : 232;
-    var padL = compact ? 48 : 52;
+    var multi = chart.series.length > 1;
+    var W = compact ? 330 : 460;
+    var H = compact
+      ? (multi && chart.series.length >= 3 ? 300 : (multi ? 236 : 214))
+      : (multi && chart.series.length >= 3 ? 300 : (multi ? 250 : 232));
+    var padL = compact ? 46 : 50;
     var padR = 14;
-    var padT = 24;
+    var padT = 26;
     var padB = 32;
     var plotW = W - padL - padR;
     var plotH = H - padT - padB;
     var bottomY = padT + plotH;
     var count = chart.labels.length;
-    var multi = chart.series.length > 1;
     var showAllLabels = !multi || (count * chart.series.length <= 26);
 
     var allValues = [];
@@ -551,7 +553,9 @@ var fallback = [
         '" x="' + xAt(index).toFixed(2) + '" y="' + (H - 9) + '" text-anchor="middle">' + escapeHtml(label) + '</text>';
     }).join('');
 
-    var seriesHtml = chart.series.map(function (item, seriesIndex) {
+    var seriesHtml = '';
+    var labelItems = [];
+    chart.series.forEach(function (item, seriesIndex) {
       var color = multi ? CHART_COLORS[seriesIndex % CHART_COLORS.length] : '';
       var style = color ? ' style="--series-color:' + color + '"' : '';
       var points = [];
@@ -569,7 +573,7 @@ var fallback = [
         lineParts.push((started ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2));
         started = true;
       }
-      if (!points.length) return '';
+      if (!points.length) return;
       var linePath = lineParts.join(' ');
       var seriesInner = '';
       var showArea = !multi && points.length === count;
@@ -588,42 +592,143 @@ var fallback = [
         var title = (item.name ? item.name + ', ' : '') + chart.labels[point.index] + ': ' + fullValue +
           (chart.unit ? ' ' + chart.unit : '');
         if (!isHighlight) {
-          var pointLabelHtml = '';
           if (showAllLabels) {
-            var labelAbove = !(multi && seriesIndex % 2 === 1);
-            var valueY = labelAbove ? point.y - 9 : point.y + 17;
-            if (valueY < padT + 5) valueY = point.y + 17;
-            if (valueY > bottomY - 2) valueY = point.y - 9;
-            pointLabelHtml = '<text class="chart-point-label" x="' + point.x.toFixed(2) + '" y="' + valueY.toFixed(2) +
-              '" text-anchor="middle">' + escapeHtml(fullValue) + '</text>';
+            labelItems.push({
+              kind: 'label',
+              seriesIndex: seriesIndex,
+              point: point,
+              text: fullValue,
+              delay: delay,
+              color: color,
+              labelAbove: !(multi && seriesIndex % 2 === 1),
+              priority: 1
+            });
           }
           return '<g class="chart-point-group" style="animation-delay:' + delay + 'ms">' +
             '<circle class="chart-point" cx="' + point.x.toFixed(2) + '" cy="' + point.y.toFixed(2) + '" r="' + (multi ? 3.3 : 3.7) + '">' +
-            '<title>' + escapeHtml(title) + '</title></circle>' + pointLabelHtml + '</g>';
+            '<title>' + escapeHtml(title) + '</title></circle></g>';
         }
         var showTag = !multi || chart.series.length <= 4;
-        var tagHtml = '';
         if (showTag) {
-          var label = fullValue;
-          var textWidth = Math.max(36, label.length * 6.5 + 16);
-          var labelX = Math.min(Math.max(point.x, padL + textWidth / 2), W - padR - textWidth / 2);
-          var labelY = point.y - 15;
-          if (labelY - 12 < padT) labelY = point.y + 23;
-          tagHtml = '<g class="chart-value-tag" style="animation-delay:' + (delay + 170) + 'ms">' +
-            '<rect class="chart-value-bg" x="' + (labelX - textWidth / 2).toFixed(2) + '" y="' + (labelY - 12).toFixed(2) + '" width="' + textWidth.toFixed(2) + '" height="21" rx="10.5"/>' +
-            '<text class="chart-value-text" x="' + labelX.toFixed(2) + '" y="' + (labelY + 2.8).toFixed(2) + '" text-anchor="middle">' + escapeHtml(label) + '</text>' +
-            '</g>';
+          labelItems.push({
+            kind: 'tag',
+            seriesIndex: seriesIndex,
+            point: point,
+            text: fullValue,
+            delay: delay + 170,
+            color: color,
+            labelAbove: true,
+            priority: 0
+          });
         }
         return '<g class="chart-point-group is-highlight" style="animation-delay:' + delay + 'ms">' +
           (multi ? '' : '<circle class="chart-halo" cx="' + point.x.toFixed(2) + '" cy="' + point.y.toFixed(2) + '" r="9"/>') +
           '<circle class="chart-point is-highlight" cx="' + point.x.toFixed(2) + '" cy="' + point.y.toFixed(2) + '" r="' + (multi ? 4.8 : 5.2) + '">' +
-          '<title>' + escapeHtml(title) + '</title></circle>' +
-          tagHtml +
-          '</g>';
+          '<title>' + escapeHtml(title) + '</title></circle></g>';
       }).join('');
 
-      return '<g class="chart-series"' + style + '>' + seriesInner + pointsHtml + '</g>';
-    }).join('');
+      seriesHtml += '<g class="chart-series"' + style + '>' + seriesInner + pointsHtml + '</g>';
+    });
+
+    var placedBoxes = [];
+    function boxesOverlap(a, b, pad) {
+      return a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+    }
+    function boxFits(box, pad) {
+      if (box.x < 2 || box.y < 2 || box.x + box.w > W - 2 || box.y + box.h > H - 22) return false;
+      for (var bi = 0; bi < placedBoxes.length; bi++) {
+        if (boxesOverlap(box, placedBoxes[bi], pad)) return false;
+      }
+      return true;
+    }
+    labelItems.sort(function (a, b) {
+      if (a.priority !== b.priority) return a.priority - b.priority;
+      if (a.point.y !== b.point.y) return a.point.y - b.point.y;
+      if (a.point.x !== b.point.x) return a.point.x - b.point.x;
+      return a.seriesIndex - b.seriesIndex;
+    });
+    var labelsHtml = '';
+    labelItems.forEach(function (item) {
+      var isTag = item.kind === 'tag';
+      var h = isTag ? 21 : 16;
+      var w = isTag ? Math.max(36, item.text.length * 6.4 + 16) : (item.text.length * 5.25 + 4);
+      var minCx = padL - 4 + w / 2;
+      var maxCx = W - 2 - w / 2;
+      var minCy = 2 + h / 2;
+      var maxCy = H - 22 - h / 2;
+      var baseCx = Math.min(Math.max(item.point.x, minCx), maxCx);
+      var candidates = [];
+      var seen = {};
+      function addCandidate(cx, cy) {
+        cx = Math.min(Math.max(cx, minCx), maxCx);
+        cy = Math.min(Math.max(cy, minCy), maxCy);
+        var key = cx.toFixed(1) + '|' + cy.toFixed(1);
+        if (seen[key]) return;
+        seen[key] = true;
+        candidates.push({ cx: cx, cy: cy });
+      }
+      var levels = isTag ? 9 : 15;
+      for (var k = 0; k < levels; k++) {
+        var aboveDist = isTag ? (15 + k * 23) : (11 + k * 15);
+        var belowDist = isTag ? (23 + k * 23) : (13 + k * 15);
+        if (item.labelAbove !== false) {
+          addCandidate(baseCx, item.point.y - aboveDist);
+          addCandidate(baseCx, item.point.y + belowDist);
+        } else {
+          addCandidate(baseCx, item.point.y + belowDist);
+          addCandidate(baseCx, item.point.y - aboveDist);
+        }
+      }
+      var chosen = null;
+      for (var ci = 0; ci < candidates.length; ci++) {
+        var c = candidates[ci];
+        var box = { x: c.cx - w / 2, y: c.cy - h / 2, w: w, h: h };
+        if (boxFits(box, isTag ? 1.5 : 1)) {
+          chosen = c;
+          break;
+        }
+      }
+      if (!chosen) {
+        var shifts = [-w * 0.55, w * 0.55, -w * 0.95, w * 0.95];
+        for (var si = 0; si < shifts.length && !chosen; si++) {
+          var cx2 = Math.min(Math.max(baseCx + shifts[si], minCx), maxCx);
+          for (var yi = 0; yi < 24 && !chosen; yi++) {
+            var cy2 = item.point.y + (yi % 2 === 0 ? -1 : 1) * ((isTag ? 15 : 11) + Math.floor(yi / 2) * (isTag ? 23 : 15));
+            cy2 = Math.min(Math.max(cy2, minCy), maxCy);
+            var box2 = { x: cx2 - w / 2, y: cy2 - h / 2, w: w, h: h };
+            if (boxFits(box2, 1)) {
+              chosen = { cx: cx2, cy: cy2 };
+              break;
+            }
+          }
+        }
+      }
+      if (!chosen) {
+        chosen = {
+          cx: baseCx,
+          cy: Math.min(Math.max(item.point.y - (isTag ? 15 : 11), minCy), maxCy)
+        };
+      }
+      placedBoxes.push({ x: chosen.cx - w / 2, y: chosen.cy - h / 2, w: w, h: h });
+      var colorStyle = item.color ? ' --series-color:' + item.color + ';' : '';
+      var leader = '';
+      var offsetDist = Math.abs(chosen.cy - item.point.y);
+      if (offsetDist > (isTag ? 17 : 13) || Math.abs(chosen.cx - item.point.x) > 2) {
+        leader = '<line class="chart-label-leader" x1="' + item.point.x.toFixed(2) + '" y1="' + item.point.y.toFixed(2) +
+          '" x2="' + chosen.cx.toFixed(2) + '" y2="' + chosen.cy.toFixed(2) + '"/>';
+      }
+      if (isTag) {
+        labelsHtml += '<g class="chart-value-tag" style="animation-delay:' + item.delay + 'ms;' + colorStyle + '">' + leader +
+          '<rect class="chart-value-bg" x="' + (chosen.cx - w / 2).toFixed(2) + '" y="' + (chosen.cy - h / 2).toFixed(2) +
+          '" width="' + w.toFixed(2) + '" height="21" rx="10.5"/>' +
+          '<text class="chart-value-text" x="' + chosen.cx.toFixed(2) + '" y="' + (chosen.cy + 3.6).toFixed(2) +
+          '" text-anchor="middle">' + escapeHtml(item.text) + '</text></g>';
+      } else {
+        labelsHtml += '<g class="chart-label-group" style="' + colorStyle + '">' + leader +
+          '<text class="chart-point-label" x="' + chosen.cx.toFixed(2) + '" y="' + (chosen.cy + 3.3).toFixed(2) +
+          '" text-anchor="middle">' + escapeHtml(item.text) + '</text></g>';
+      }
+    });
 
     var legendHtml = '';
     if (!multi) {
@@ -703,6 +808,7 @@ var fallback = [
         gridHtml +
         bandHtml +
         seriesHtml +
+        labelsHtml +
         xLabelsHtml +
       '</svg>' +
       '<div class="chart-legend">' + legendHtml + '</div>' +

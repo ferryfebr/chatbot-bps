@@ -19,6 +19,7 @@ $questions = [
     'Berapa inflasi Kabupaten Banggai terbaru?',
     'Berapa PDRB Kabupaten Banggai terbaru?',
     'Berapa tingkat pengangguran terbuka (TPT) Kabupaten Banggai terbaru?',
+    'Berapa rasio jenis kelamin Kabupaten Banggai tahun 2026?',
     // Perbandingan Sulawesi Tengah
     'Bandingkan inflasi Kabupaten Banggai dengan Sulawesi Tengah',
     'Bandingkan inflasi M-to-M Kabupaten Banggai dengan Sulawesi Tengah tahun 2025',

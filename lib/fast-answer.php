@@ -17,7 +17,7 @@ function fast_answer_blocked(string $message): bool
         '/\b(?:terbanyak|tertinggi|terendah|terkecil|terbesar|peringkat|urutan|ranking)\b/u',
         '/\bpaling\s+(?:banyak|tinggi|rendah|kecil|besar|sedikit)\b/u',
         '/\b(?:banding\w*|dibanding\w*|perbandingan|versus|vs|selisih|sulawesi|provinsi|nasional|luwuk)\b/u',
-        '/\b(?:kecamatan|lapangan\s+usaha|sektor|rincian|daftar|semua|masing|tiap|komoditas|andil|penyumbang|kontribusi|kelompok\s+pengeluaran|jenis\s+kelamin|laki\s*laki|perempuan)\b/u',
+        '/\b(?:kecamatan|lapangan\s+usaha|sektor|rincian|daftar|semua|masing|tiap|komoditas|andil|penyumbang|kontribusi|kelompok\s+pengeluaran|laki\s*laki|perempuan)\b/u',
         '/\bper\s+(?:kecamatan|lapangan|kelompok|tahun|bulan)\b/u',
         '/\b(?:mengapa|kenapa|analisis|jelaskan|uraikan|sebab|dampak|proyeksi|prediksi|tren|perkembangan)\b/u',
         '/\b(?:dan|serta|sampai|hingga|sejak|antara)\b/u',
@@ -34,6 +34,7 @@ function fast_answer_concept_allowed(string $concept): bool
 {
     static $allowed = [
         'kependudukan_penduduk' => true,
+        'rasio_jenis_kelamin' => true,
         'ipm' => true,
         'kemiskinan_pct' => true,
         'jumlah_miskin' => true,
@@ -97,9 +98,9 @@ function fast_answer_unit_label(string $unit): string
     return function_exists('mb_strtolower') ? mb_strtolower($unit, 'UTF-8') : strtolower($unit);
 }
 
-function fast_answer_from_chart(string $message, ?array $chart): ?string
+function fast_answer_from_chart(string $message, ?array $chart, bool $ignoreBlocked = false): ?string
 {
-    if (!is_array($chart) || fast_answer_blocked($message)) {
+    if (!is_array($chart) || (!$ignoreBlocked && fast_answer_blocked($message))) {
         return null;
     }
     $concept = (string) ($chart['concept_id'] ?? '');
@@ -718,7 +719,20 @@ function fast_answer_build(string $message, array $preferredYears = []): ?array
     }
     if (fast_answer_comparison_intent($message)) {
         $reply = fast_answer_comparison_build($message, $preferredYears);
-        return $reply !== null ? ['reply' => $reply] : null;
+        if ($reply !== null) {
+            return ['reply' => $reply];
+        }
+        // Bila data pembanding tidak tersedia tetapi grafik sudah memuat 2 seri (mis. rasio jenis kelamin), pakai jawaban grafik.
+        if (function_exists('chart_build')) {
+            $chart = chart_build($message, [], $preferredYears);
+            if (is_array($chart) && isset($chart['series']) && is_array($chart['series']) && count($chart['series']) >= 2) {
+                $generic = fast_answer_from_chart($message, $chart, true);
+                if ($generic !== null && $generic !== '') {
+                    return ['reply' => $generic];
+                }
+            }
+        }
+        return null;
     }
     $ranking = fast_answer_ranking_build($message, $preferredYears);
     if ($ranking !== null) {
