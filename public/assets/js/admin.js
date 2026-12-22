@@ -7,7 +7,8 @@
     activeTab: 'glosarium',
     glosarium: [],
     template: [],
-    statistik: []
+    statistik: [],
+    comparison: []
   };
 
   var authShell = document.getElementById('authShell');
@@ -88,6 +89,7 @@
     loadGlosarium();
     loadTemplate();
     loadStatistik();
+    loadComparison();
   }
 
   authForm.addEventListener('submit', function (event) {
@@ -560,6 +562,224 @@
         setBusy(uploadBtn, false);
         setBusy(uploadImportBtn, false);
       });
+  });
+
+  /* ---------- Perbandingan Sulawesi Tengah ---------- */
+  var comparisonBody = document.getElementById('comparisonBody');
+  var comparisonFile = document.getElementById('comparisonFile');
+  var comparisonMode = document.getElementById('comparisonMode');
+  var comparisonImportBtn = document.getElementById('comparisonImportBtn');
+  var comparisonClearBtn = document.getElementById('comparisonClearBtn');
+  var comparisonTemplateBtn = document.getElementById('comparisonTemplateBtn');
+  var comparisonPasteBtn = document.getElementById('comparisonPasteBtn');
+  var comparisonCsv = document.getElementById('comparisonCsv');
+  var comparisonInfo = document.getElementById('comparisonInfo');
+
+  var comparisonMonthNames = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+  function formatComparisonNumber(value) {
+    if (value === null || value === undefined || value === '' || !isFinite(Number(value))) return '-';
+    var n = Number(value);
+    try {
+      return n.toLocaleString('id-ID', { maximumFractionDigits: 4 });
+    } catch (error) {
+      return String(n);
+    }
+  }
+
+  function renderComparison() {
+    if (!comparisonBody) return;
+    if (!state.comparison.length) {
+      comparisonBody.innerHTML = '<tr><td colspan="7" class="empty">Belum ada data pembanding.</td></tr>';
+      return;
+    }
+    comparisonBody.innerHTML = state.comparison.map(function (row) {
+      return '<tr>' +
+        '<td>' + esc(row.topik || '-') + '</td>' +
+        '<td><strong>' + esc(row.indikator) + '</strong></td>' +
+        '<td>' + esc(row.tahun) + '</td>' +
+        '<td>' + esc(row.bulan ? (comparisonMonthNames[row.bulan] || row.bulan) : '-') + '</td>' +
+        '<td>' + esc(formatComparisonNumber(row.banggai)) + '</td>' +
+        '<td>' + esc(formatComparisonNumber(row.sulawesi_tengah)) + '</td>' +
+        '<td>' + esc(row.satuan || '-') + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function loadComparison() {
+    return api('/api/admin/comparison-api').then(function (data) {
+      state.comparison = data.rows || [];
+      renderComparison();
+      if (comparisonInfo) {
+        comparisonInfo.textContent = state.comparison.length
+          ? state.comparison.length + ' baris data pembanding aktif.'
+          : 'Belum ada data pembanding. Pilih file CSV/XLSX lalu klik Upload & aktifkan.';
+      }
+      return data;
+    }).catch(function (err) {
+      toast(err.message, true);
+    });
+  }
+
+  function comparisonResponseMessage(data) {
+    var parts = [];
+    parts.push(data.message || ('Data pembanding aktif: ' + (data.count || 0) + ' baris.'));
+    if (data.warnings && data.warnings.length) {
+      parts.push(data.warnings.slice(0, 2).join(' '));
+    }
+    return parts.join(' ');
+  }
+
+  function afterComparisonImport(data) {
+    var msg = comparisonResponseMessage(data);
+    return loadComparison().then(function () {
+      if (comparisonInfo) comparisonInfo.textContent = msg;
+      toast(msg);
+    });
+  }
+
+  function afterComparisonBatch(files, results, errors) {
+    comparisonFile.value = '';
+    if (files.length === 1 && results.length === 1 && errors.length === 0) {
+      return afterComparisonImport(results[0]);
+    }
+    var last = results.length ? results[results.length - 1] : null;
+    var added = 0;
+    var updated = 0;
+    var warnings = [];
+    results.forEach(function (item) {
+      added += Number(item.added || 0);
+      updated += Number(item.updated || 0);
+      (Array.isArray(item.warnings) ? item.warnings : []).forEach(function (w) { warnings.push(w); });
+    });
+    var parts = [];
+    if (results.length) {
+      parts.push('Selesai: ' + results.length + '/' + files.length + ' file diimpor. '
+        + added + ' baris baru, ' + updated + ' diperbarui, total '
+        + (last ? Number(last.count || 0) : 0) + ' baris aktif.');
+    }
+    if (errors.length) {
+      parts.push('Gagal ' + errors.length + ' file: ' + errors.slice(0, 3).join(' | '));
+    }
+    if (warnings.length) {
+      parts.push(Array.from(new Set(warnings)).slice(0, 2).join(' '));
+    }
+    var msg = parts.join(' ');
+    return loadComparison().then(function () {
+      if (comparisonInfo) comparisonInfo.textContent = msg;
+      toast(msg, errors.length > 0);
+    });
+  }
+
+  comparisonImportBtn.addEventListener('click', function () {
+    var files = comparisonFile && comparisonFile.files ? Array.prototype.slice.call(comparisonFile.files) : [];
+    if (!files.length) {
+      toast('Pilih file CSV/XLSX dulu.', true);
+      return;
+    }
+    var tooBig = files.filter(function (file) { return file.size > 3 * 1024 * 1024; });
+    if (tooBig.length) {
+      toast('Ukuran file maksimal 3 MB: ' + tooBig[0].name, true);
+      return;
+    }
+    var selectedMode = comparisonMode ? comparisonMode.value : 'merge';
+    var results = [];
+    var errors = [];
+    comparisonImportBtn.disabled = true;
+    comparisonClearBtn.disabled = true;
+    if (comparisonInfo) {
+      comparisonInfo.textContent = files.length > 1
+        ? 'Mengunggah 1/' + files.length + ': ' + files[0].name + '...'
+        : 'Mengunggah dan mengaktifkan data pembanding...';
+    }
+    var chain = Promise.resolve();
+    files.forEach(function (file, index) {
+      chain = chain.then(function () {
+        if (comparisonInfo && files.length > 1) {
+          comparisonInfo.textContent = 'Mengunggah ' + (index + 1) + '/' + files.length + ': ' + file.name + '...';
+        }
+        return fileToBase64(file).then(function (base64) {
+          return api('/api/admin/comparison-api', {
+            method: 'POST',
+            json: {
+              action: 'import',
+              filename: file.name,
+              data: base64,
+              mode: index === 0 ? selectedMode : 'merge'
+            }
+          });
+        }).then(function (data) { results.push(data); })
+          .catch(function (err) { errors.push(file.name + ': ' + err.message); });
+      });
+    });
+    chain
+      .then(function () { return afterComparisonBatch(files, results, errors); })
+      .catch(function (err) {
+        if (comparisonInfo) comparisonInfo.textContent = 'Gagal mengimpor data pembanding.';
+        toast(err.message, true);
+      })
+      .finally(function () {
+        comparisonImportBtn.disabled = false;
+        comparisonClearBtn.disabled = false;
+      });
+  });
+
+  comparisonPasteBtn.addEventListener('click', function () {
+    var text = comparisonCsv ? comparisonCsv.value.trim() : '';
+    if (!text) {
+      toast('Tempel data CSV dulu.', true);
+      return;
+    }
+    comparisonPasteBtn.disabled = true;
+    comparisonImportBtn.disabled = true;
+    if (comparisonInfo) comparisonInfo.textContent = 'Mengimpor data pembanding...';
+    api('/api/admin/comparison-api', {
+      method: 'POST',
+      json: { action: 'import', csv: text, mode: comparisonMode ? comparisonMode.value : 'merge' }
+    })
+      .then(function (data) {
+        comparisonCsv.value = '';
+        return afterComparisonImport(data);
+      })
+      .catch(function (err) {
+        if (comparisonInfo) comparisonInfo.textContent = 'Gagal mengimpor data pembanding.';
+        toast(err.message, true);
+      })
+      .finally(function () {
+        comparisonPasteBtn.disabled = false;
+        comparisonImportBtn.disabled = false;
+      });
+  });
+
+  comparisonClearBtn.addEventListener('click', function () {
+    if (!window.confirm('Kosongkan semua data perbandingan Sulawesi Tengah?')) return;
+    comparisonClearBtn.disabled = true;
+    api('/api/admin/comparison-api', { method: 'POST', json: { action: 'delete' } })
+      .then(function (data) {
+        return loadComparison().then(function () {
+          if (comparisonInfo) comparisonInfo.textContent = data.message || 'Data pembanding dikosongkan.';
+          toast(data.message || 'Data pembanding dikosongkan.');
+        });
+      })
+      .catch(function (err) {
+        toast(err.message, true);
+      })
+      .finally(function () {
+        comparisonClearBtn.disabled = false;
+      });
+  });
+
+  comparisonTemplateBtn.addEventListener('click', function () {
+    var csv = 'topik,indikator,tahun,bulan,banggai,sulawesi_tengah,satuan,catatan\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'template-perbandingan-sulteng.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   });
 
   /* ---------- Delegated actions ---------- */

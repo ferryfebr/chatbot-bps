@@ -15,13 +15,36 @@ $ErrorActionPreference = 'Stop'
 
 $ProjectDir  = 'C:\laragon\www\chatbot-bps'
 $SiteUrl     = "http://127.0.0.1:$WebPort/chatbot-bps/"
-$Cloudflared = "$env:USERPROFILE\cloudflared.exe"
+$Cloudflared = $null
+$cfCommand = Get-Command cloudflared -ErrorAction SilentlyContinue
+if ($cfCommand) {
+  $Cloudflared = $cfCommand.Source
+}
+if (-not $Cloudflared) {
+  foreach ($candidate in @(
+    "$env:USERPROFILE\cloudflared.exe",
+    'C:\Program Files (x86)\cloudflared\cloudflared.exe',
+    'C:\Program Files\cloudflared\cloudflared.exe',
+    'C:\ProgramData\chocolatey\bin\cloudflared.exe'
+  )) {
+    if (Test-Path -LiteralPath $candidate) {
+      $Cloudflared = $candidate
+      break
+    }
+  }
+}
+if (-not $Cloudflared) {
+  $Cloudflared = "$env:USERPROFILE\cloudflared.exe"
+}
 
 Write-Host "== SISTA: menyiapkan service ==" -ForegroundColor Cyan
 
 if (Get-Command python -ErrorAction SilentlyContinue) {
   Write-Host "[1/3] Membangun knowledge base statistik..." -ForegroundColor Green
   python "$ProjectDir\scripts\build_statistik_dataset.py"
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "[1/3] Build knowledge base gagal (kode $LASTEXITCODE). Dataset lama tetap dipakai." -ForegroundColor DarkYellow
+  }
 } else {
   Write-Host "[1/3] Python tidak ditemukan, knowledge base dilewati." -ForegroundColor DarkYellow
 }

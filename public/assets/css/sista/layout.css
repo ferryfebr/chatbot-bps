@@ -17,6 +17,7 @@ body {
   color: var(--text);
   background-color: var(--bg-center);
   overflow: hidden;
+  transition: background-color 250ms ease, color 250ms ease;
 }
 
 /* Kerangka 3 kolom */
@@ -34,7 +35,8 @@ body {
   display: flex;
   flex-direction: column;
   padding: var(--sidebar-padding);
-  background-color: var(--orange);
+  background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
+  border-right: 1px solid var(--sidebar-border);
   color: var(--text-on-orange);
   overflow: hidden;
 }
@@ -116,7 +118,8 @@ body {
 /* Tombol percakapan baru */
 .sidebar__new-chat {
   width: 100%;
-  height: var(--size-control);
+  height: 48px;
+  padding: 0 18px;
   margin-top: var(--space-3);
   border: none;
   border-radius: var(--radius-pill);
@@ -124,28 +127,68 @@ body {
   color: var(--text);
   font-family: inherit;
   font-size: var(--fs-new-chat);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-bold);
+  line-height: 1;
   text-transform: uppercase;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 16px rgba(120, 35, 0, 0.16);
   cursor: pointer;
-  transition: box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
 .sidebar__new-chat:hover {
-  box-shadow: var(--shadow-soft);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(120, 35, 0, 0.22);
 }
 
 /* Riwayat percakapan */
+.sidebar__history-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-3);
+}
+
+.sidebar__history-title {
+  flex: 0 0 auto;
+  margin: 0 0 10px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
 .sidebar__history {
   flex: 1 1 auto;
   min-height: 0;
-  margin-top: var(--space-3);
+  margin-top: 0;
+  padding-right: 2px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.34) transparent;
+}
+
+.sidebar__history::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar__history::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar__history::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
 }
 
 .history {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-history);
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -178,7 +221,7 @@ body {
 .history__item--active {
   background-color: var(--surface);
   border-color: var(--surface);
-  color: var(--teal-dark);
+  color: var(--heading);
 }
 
 .history__item--active:hover {
@@ -253,7 +296,10 @@ body {
   display: flex;
   flex-direction: column;
   padding: 0 var(--main-padding-x) env(safe-area-inset-bottom);
-  background-color: var(--bg-center);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 122, 61, 0.10), transparent 38%),
+    radial-gradient(circle at 100% 100%, rgba(255, 217, 199, 0.42), transparent 42%),
+    var(--bg-center);
   overflow: hidden;
 }
 
@@ -274,7 +320,7 @@ body {
   font-size: var(--fs-header);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-normal);
-  color: var(--teal-dark);
+  color: var(--heading);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -301,7 +347,7 @@ body {
   width: var(--size-control);
   height: var(--size-control);
   background-color: var(--peach-icon-bg);
-  color: var(--teal-dark);
+  color: var(--heading);
 }
 
 .topbar__menu svg,
@@ -339,13 +385,15 @@ body {
 }
 
 .status-pill {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2);
+  white-space: nowrap;
   border-radius: var(--radius-pill);
   background-color: var(--peach-icon-bg);
-  color: var(--teal-dark);
+  color: var(--heading);
   font-size: var(--fs-status);
   font-weight: var(--fw-medium);
   line-height: var(--lh-normal);
@@ -433,7 +481,7 @@ body {
   font-size: var(--fs-hero);
   font-weight: var(--fw-bold);
   line-height: var(--lh-hero);
-  color: var(--teal-dark);
+  color: var(--heading);
 }
 
 .hero__brand {
@@ -496,7 +544,9 @@ body {
   gap: var(--gap-panel);
   padding: var(--panel-padding);
   background-color: var(--bg-right);
+  border-left: 1px solid var(--peach-border);
   overflow-y: auto;
+  transition: background-color 250ms ease, border-color 250ms ease;
 }
 
 /* Bagian 8: panel kanan disembunyikan di bawah 1200px */

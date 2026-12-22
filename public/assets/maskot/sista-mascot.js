@@ -288,31 +288,44 @@
       const T = {};
       let pending = LAYERS.length;
       let failed = false;
+      const ext = opts.ext || '.png';
+      const fallbackBase = opts.fallbackBase || base;
       LAYERS.forEach((n) => {
         // Saat dicerminkan, pakai torso khusus yang badge-nya tetap terbaca.
         const file = flip && n === 'torso' ? 'torso-flip' : n;
-        loader.load(
-          images ? (images[file] || images[n]) : base + file + '.png',
-          (t) => { t.premultiplyAlpha = true; T[n] = t; if (--pending === 0) { build(T); } },
-          undefined,
-          () => {
-            console.error('SISTA: gagal memuat layer "' + n + '"');
-            if (!failed) {
-              failed = true;
-              if (onError) onError(new Error('Layer maskot gagal dimuat: ' + n));
+        const loadLayer = (path, fallbackPath) => {
+          const bust = (path.indexOf('data:') === 0 || path.indexOf('blob:') === 0) ? '' : ((path.indexOf('?') >= 0 ? '&' : '?') + 'v=2');
+          loader.load(
+            path + bust,
+            (t) => { t.premultiplyAlpha = true; T[n] = t; if (--pending === 0) { build(T); } },
+            undefined,
+            () => {
+              if (fallbackPath) {
+                loadLayer(fallbackPath, null);
+                return;
+              }
+              console.error('SISTA: gagal memuat layer "' + n + '"');
+              if (!failed) {
+                failed = true;
+                if (onError) onError(new Error('Layer maskot gagal dimuat: ' + n));
+              }
             }
-          }
-        );
+          );
+        };
+        const primaryPath = images ? (images[file] || images[n]) : base + file + ext;
+        const fallbackPath = (!images && ext !== '.png') ? fallbackBase + file + '.png' : null;
+        loadLayer(primaryPath, fallbackPath);
       });
     }
 
     // ---------- input ----------
     const ptr = { x: 0, y: 0, t: -99, has: false };
     function onMove(e) {
-      if (coarse || e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch') return;
       ptr.x = e.clientX; ptr.y = e.clientY; ptr.has = true; ptr.t = clock;
     }
     global.addEventListener('pointermove', onMove, { passive: true });
+    global.addEventListener('mousemove', onMove, { passive: true });
 
     // Cek apakah titik kursor jatuh di piksel badan SISTA (bukan ruang kosong).
     function hitBody(clientX, clientY) {
@@ -430,7 +443,7 @@
       // arah pandang
       let nx = 0, ny = 0;
       const rect = cv.getBoundingClientRect();
-      if (ptr.has && t - ptr.t < 6 && !coarse) {
+      if (ptr.has && t - ptr.t < 12) {
         const faceX = flip ? W - META.face[0] : META.face[0];
         const cx = rect.left + rect.width * faceX / W, cy = rect.top + rect.height * (META.face[1] + H * HR) / HT;
         nx = Math.tanh((ptr.x - cx) / (rect.width * 1.0));
@@ -535,6 +548,7 @@
         if (destroyed) return; destroyed = true;
         cancelAnimationFrame(raf);
         global.removeEventListener('pointermove', onMove);
+        global.removeEventListener('mousemove', onMove);
         global.removeEventListener('resize', resize);
         if (io) io.disconnect();
         if (onReady) onReady = null;

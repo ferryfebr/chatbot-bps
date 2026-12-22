@@ -1,6 +1,27 @@
 (function () {
   'use strict';
 
+  var loadingScreen = document.getElementById('loadingScreen');
+  if (loadingScreen) {
+    var startedAt = Date.now();
+    var hideLoading = function () {
+      var delay = Math.max(0, 3000 - (Date.now() - startedAt));
+      setTimeout(function () {
+        loadingScreen.classList.add('is-hidden');
+        setTimeout(function () {
+          if (loadingScreen && loadingScreen.parentNode) {
+            loadingScreen.parentNode.removeChild(loadingScreen);
+          }
+        }, 420);
+      }, delay);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', hideLoading, { once: true });
+    } else {
+      hideLoading();
+    }
+  }
+
   var sidebar = document.getElementById('sidebar');
   var toggle = document.getElementById('sidebar-toggle');
   var closeBtn = document.getElementById('sidebar-close');

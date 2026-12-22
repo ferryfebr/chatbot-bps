@@ -6,16 +6,10 @@ window.SAPA_CONFIG = {
   greeting: 'Halo! Saya SISTA, asisten statistik BPS Kabupaten Banggai. Ada data atau layanan yang bisa saya bantu?',
   quickPrompts: [
     {
-      label: 'Cari data penduduk',
+      label: 'Penduduk',
       hint: 'Jumlah & sebaran',
       prompt: 'Berapa jumlah penduduk Kabupaten Banggai tahun terbaru?',
       icon: 'users'
-    },
-    {
-      label: 'Inflasi Banggai',
-      hint: 'Indikator bulanan',
-      prompt: 'Berapa inflasi Kabupaten Banggai terbaru?',
-      icon: 'trend'
     },
     {
       label: 'Kemiskinan',
@@ -24,16 +18,28 @@ window.SAPA_CONFIG = {
       icon: 'heart'
     },
     {
+      label: 'IPM',
+      hint: 'Pembangunan manusia',
+      prompt: 'Berapa IPM Kabupaten Banggai terbaru?',
+      icon: 'award'
+    },
+    {
+      label: 'Inflasi',
+      hint: 'Indikator bulanan',
+      prompt: 'Berapa inflasi Kabupaten Banggai terbaru?',
+      icon: 'trend'
+    },
+    {
       label: 'PDRB',
       hint: 'Ekonomi wilayah',
       prompt: 'Berapa PDRB Kabupaten Banggai terbaru?',
       icon: 'chart'
     },
     {
-      label: 'IPM Banggai',
-      hint: 'Pembangunan manusia',
-      prompt: 'Berapa IPM Kabupaten Banggai terbaru?',
-      icon: 'award'
+      label: 'TPT',
+      hint: 'Tingkat pengangguran',
+      prompt: 'Berapa tingkat pengangguran terbuka (TPT) Kabupaten Banggai terbaru?',
+      icon: 'briefcase'
     }
   ]
 };

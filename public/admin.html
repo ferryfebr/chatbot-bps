@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Panel Admin — SISTA</title>
-  <link rel="stylesheet" href="/assets/css/admin.css?v=2" />
+  <link rel="stylesheet" href="/assets/css/admin.css?v=3" />
 </head>
 <body>
   <div class="auth-shell" id="authShell" hidden>
@@ -49,6 +49,7 @@
         <button type="button" class="tab is-active" data-tab="glosarium">Glosarium</button>
         <button type="button" class="tab" data-tab="template">Template</button>
         <button type="button" class="tab" data-tab="statistik">Statistik RAG</button>
+        <button type="button" class="tab" data-tab="perbandingan">Perbandingan Sulteng</button>
       </nav>
 
       <main class="content">
@@ -190,12 +191,54 @@
             </table>
           </div>
         </section>
+
+        <section class="panel" data-panel="perbandingan" hidden>
+          <div class="panel-head">
+            <div>
+              <h2>Perbandingan Sulawesi Tengah</h2>
+              <p>Unggah data Provinsi Sulawesi Tengah untuk dibandingkan dengan Kabupaten Banggai. Bisa pilih <b>beberapa file sekaligus</b>. File Excel BPS berikut dibaca otomatis: <b>Inflasi (2022=100)</b>, <b>Indeks Harga Konsumen</b>, <b>IPM &amp; Komponen IPM</b>, <b>Jumlah/Persentase Penduduk Miskin</b>, <b>Kependudukan</b>, <b>PDRB Triwulanan ADHB/ADHK</b>, dan <b>TPT</b>. Untuk tabel datar, kolom wajib: <b>indikator</b>, <b>tahun</b>, <b>sulawesi_tengah</b>; opsional: <b>topik</b>, <b>bulan</b>, <b>banggai</b>, <b>satuan</b>, <b>catatan</b>.</p>
+              <p class="muted">Langsung aktif tanpa rebuild/restart. Mode <b>Gabung</b> mempertahankan data lama dan menambah/memperbarui baris dengan indikator+tahun yang sama, jadi data tahun baru (mis. 2026/2027) otomatis terbaca.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" id="comparisonTemplateBtn">Unduh template</button>
+          </div>
+
+          <div class="upload-row">
+            <input type="file" id="comparisonFile" accept=".csv,.tsv,.txt,.xlsx" multiple />
+            <select id="comparisonMode" title="Mode impor">
+              <option value="merge">Gabung / perbarui</option>
+              <option value="replace">Ganti semua data</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="comparisonImportBtn">Upload &amp; aktifkan</button>
+            <button type="button" class="btn btn-danger" id="comparisonClearBtn">Kosongkan</button>
+          </div>
+          <span class="muted" id="comparisonInfo">Pilih satu atau beberapa file CSV/XLSX (maks 3 MB per file) lalu klik Upload &amp; aktifkan.</span>
+
+          <details class="editor" id="comparisonPasteBox">
+            <summary>Atau tempel CSV langsung</summary>
+            <label>
+              <span>Data CSV</span>
+              <textarea id="comparisonCsv" rows="6" placeholder="topik,indikator,tahun,banggai,sulawesi_tengah,satuan,catatan&#10;kependudukan,Jumlah Penduduk,2025,382009,3100000,Jiwa,"></textarea>
+            </label>
+            <div class="editor-actions">
+              <button type="button" class="btn btn-primary" id="comparisonPasteBtn">Impor teks</button>
+            </div>
+          </details>
+
+          <p class="muted">Indikator yang dikenali antara lain: Jumlah Penduduk, Penduduk Laki-laki/Perempuan, Laju Pertumbuhan Penduduk, Persentase Penduduk, Kepadatan Penduduk, Rasio Jenis Kelamin, Persentase/Jumlah Penduduk Miskin, Garis Kemiskinan, P1, P2, Gini Ratio, IPM, Inflasi Y-on-Y/M-to-M/Y-to-D, TPT, TPAK, PDRB Harga Berlaku/Konstan, PDRB per Kapita, Pertumbuhan Ekonomi, dan kategori PDRB. Daftar lengkap ada di README-PERBANDINGAN-SULTENG.md.</p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Topik</th><th>Indikator</th><th>Tahun</th><th>Bulan</th><th>Banggai</th><th>Sulawesi Tengah</th><th>Satuan</th></tr></thead>
+              <tbody id="comparisonBody"></tbody>
+            </table>
+          </div>
+        </section>
       </main>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/assets/js/admin.js?v=3"></script>
+  <script src="/assets/js/admin.js?v=6"></script>
 </body>
 </html>

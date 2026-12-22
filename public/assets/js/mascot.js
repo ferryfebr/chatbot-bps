@@ -39,7 +39,9 @@
 
   try {
     mascot = window.SistaMascot.mount(stage, {
-      base: 'assets/maskot/layers/',
+      base: 'assets/maskot/layers-webp/',
+      ext: '.webp',
+      fallbackBase: 'assets/maskot/layers/',
       flip: true,
       introDelay: 0.35,
       headroom: 0.2,

@@ -1,218 +1,434 @@
 {
-    "versi": 1,
-    "istilah": [
-        {
-            "id": "inflasi",
-            "istilah": "Inflasi",
-            "alias": [
-                "kenaikan harga"
-            ],
-            "kata_kunci": [],
-            "definisi": "Kenaikan harga barang dan jasa secara umum dan terus-menerus dalam suatu periode.",
-            "sumber": "BPS - Publikasi Inflasi",
-            "status": "approved"
-        },
-        {
-            "id": "ihk",
-            "istilah": "Indeks Harga Konsumen",
-            "alias": [
-                "ihk"
-            ],
-            "definisi": "Indeks yang mengukur perubahan harga sekelompok barang dan jasa yang dikonsumsi rumah tangga dari waktu ke waktu.",
-            "sumber": "BPS - Publikasi Inflasi",
-            "status": "approved"
-        },
-        {
-            "id": "ipm",
-            "istilah": "Indeks Pembangunan Manusia",
-            "alias": [
-                "ipm",
-                "pembangunan manusia"
-            ],
-            "kata_kunci": [
-                "tujuan ipm",
-                "ipm untuk apa",
-                "ipm mengukur apa"
-            ],
-            "definisi": "IPM bertujuan untuk mengukur capaian pembangunan manusia melalui kesehatan, pendidikan, dan standar hidup layak.",
-            "sumber": "BPS - Publikasi IPM",
-            "status": "approved"
-        },
-        {
-            "id": "tpt",
-            "istilah": "Tingkat Pengangguran Terbuka",
-            "alias": [
-                "tpt",
-                "pengangguran terbuka"
-            ],
-            "definisi": "Persentase penduduk usia kerja yang termasuk pengangguran terhadap total angkatan kerja.",
-            "sumber": "BPS - Publikasi Ketenagakerjaan",
-            "status": "approved"
-        },
-        {
-            "id": "kemiskinan",
-            "istilah": "Kemiskinan",
-            "alias": [
-                "kemiskinan"
-            ],
-            "definisi": "Kondisi ketika penduduk tidak mampu memenuhi kebutuhan dasar makanan dan non-makanan yang layak.",
-            "sumber": "BPS - Publikasi Kemiskinan",
-            "status": "approved"
-        },
-        {
-            "id": "penduduk-miskin",
-            "istilah": "Penduduk Miskin",
-            "alias": [
-                "penduduk miskin"
-            ],
-            "definisi": "Penduduk yang pengeluaran per kapita per bulan berada di bawah Garis Kemiskinan.",
-            "sumber": "BPS - Publikasi Kemiskinan",
-            "status": "approved"
-        },
-        {
-            "id": "garis-kemiskinan",
-            "istilah": "Garis Kemiskinan",
-            "alias": [
-                "garis kemiskinan"
-            ],
-            "definisi": "Batas minimum pengeluaran per kapita per bulan untuk memenuhi kebutuhan makanan dan non-makanan yang layak.",
-            "sumber": "BPS - Publikasi Kemiskinan",
-            "status": "approved"
-        },
-        {
-            "id": "p1",
-            "istilah": "Indeks Kedalaman Kemiskinan",
-            "alias": [
-                "p1",
-                "indeks kedalaman kemiskinan"
-            ],
-            "definisi": "Indeks yang mengukur rata-rata kesenjangan pengeluaran penduduk miskin terhadap Garis Kemiskinan.",
-            "sumber": "BPS - Publikasi Kemiskinan",
-            "status": "approved"
-        },
-        {
-            "id": "p2",
-            "istilah": "Indeks Keparahan Kemiskinan",
-            "alias": [
-                "p2",
-                "indeks keparahan kemiskinan"
-            ],
-            "definisi": "Indeks yang mengukur ketimpangan pengeluaran di antara penduduk miskin.",
-            "sumber": "BPS - Publikasi Kemiskinan",
-            "status": "approved"
-        },
-        {
-            "id": "pdrb",
-            "istilah": "PDRB",
-            "alias": [
-                "produk domestik regional bruto",
-                "pdrb"
-            ],
-            "definisi": "Nilai total barang dan jasa yang diproduksi di suatu wilayah dalam periode tertentu.",
-            "sumber": "BPS - Publikasi PDRB",
-            "status": "approved"
-        },
-        {
-            "id": "laju-pertumbuhan-penduduk",
-            "istilah": "Laju Pertumbuhan Penduduk",
-            "alias": [
-                "laju pertumbuhan penduduk"
-            ],
-            "definisi": "Persentase perubahan jumlah penduduk dalam periode tertentu dibandingkan periode sebelumnya.",
-            "sumber": "BPS - Publikasi Kependudukan",
-            "status": "approved"
-        },
-        {
-            "id": "kepadatan-penduduk",
-            "istilah": "Kepadatan Penduduk",
-            "alias": [
-                "kepadatan penduduk"
-            ],
-            "definisi": "Jumlah penduduk per kilometer persegi suatu wilayah.",
-            "sumber": "BPS - Publikasi Kependudukan",
-            "status": "approved"
-        },
-        {
-            "id": "rasio-jenis-kelamin",
-            "istilah": "Rasio Jenis Kelamin",
-            "alias": [
-                "rasio jenis kelamin",
-                "sex ratio"
-            ],
-            "definisi": "Jumlah penduduk laki-laki per 100 penduduk perempuan.",
-            "sumber": "BPS - Publikasi Kependudukan",
-            "status": "approved"
-        },
-        {
-            "id": "inflasi-yoy",
-            "istilah": "Inflasi Year on Year",
-            "alias": [
-                "y-on-y",
-                "yoy",
-                "inflasi yoy",
-                "inflasi y-on-y"
-            ],
-            "definisi": "Persentase perubahan IHK pada suatu bulan dibandingkan bulan yang sama tahun sebelumnya.",
-            "sumber": "BPS - Publikasi Inflasi",
-            "status": "approved"
-        },
-        {
-            "id": "inflasi-mtm",
-            "istilah": "Inflasi Month to Month",
-            "alias": [
-                "m-to-m",
-                "mtm",
-                "inflasi mtm",
-                "inflasi m-to-m"
-            ],
-            "definisi": "Persentase perubahan IHK pada suatu bulan dibandingkan bulan sebelumnya.",
-            "sumber": "BPS - Publikasi Inflasi",
-            "status": "approved"
-        },
-        {
-            "id": "inflasi-ytd",
-            "istilah": "Inflasi Year to Date",
-            "alias": [
-                "y-to-d",
-                "ytd",
-                "inflasi ytd",
-                "inflasi y-to-d"
-            ],
-            "definisi": "Persentase perubahan IHK dari awal tahun sampai bulan tertentu dibandingkan akhir tahun sebelumnya.",
-            "sumber": "BPS - Publikasi Inflasi",
-            "status": "approved"
-        },
-        {
-            "id": "andil-inflasi",
-            "istilah": "Andil Inflasi",
-            "alias": [
-                "andil",
-                "andil inflasi"
-            ],
-            "definisi": "Kontribusi suatu komoditas atau kelompok terhadap tingkat inflasi.",
-            "sumber": "BPS - Publikasi Inflasi",
-            "status": "approved"
-        },
-        {
-            "id": "uji",
-            "istilah": "istilah uji",
-            "alias": [],
-            "definisi": "Ini adalah definisi uji.",
-            "sumber": "uji internal",
-            "status": "approved"
-        },
-        {
-            "id": "gini-ratio",
-            "istilah": "Gini Ratio",
-            "alias": [
-                "gini ratio",
-                "rasio gini",
-                "ratio gini",
-                "gini"
-            ],
-            "definisi": "Ukuran ketimpangan distribusi pengeluaran penduduk yang berkisar 0 sampai 1. Semakin tinggi nilainya, semakin besar ketimpangan.",
-            "sumber": "BPS - Publikasi Ketimpangan Pengeluaran Penduduk",
-            "status": "approved"
-        }
-    ]
+  "versi": 1,
+  "istilah": [
+    {
+      "id": "inflasi",
+      "istilah": "Inflasi",
+      "alias": [
+        "kenaikan harga"
+      ],
+      "kata_kunci": [],
+      "definisi": "Kenaikan harga barang dan jasa secara umum dan terus-menerus dalam suatu periode.",
+      "sumber": "BPS - Publikasi Inflasi",
+      "status": "approved",
+      "contoh": "Jika harga makanan, transportasi, dan kebutuhan lain naik rata-rata 5% dibanding tahun lalu, inflasi tahunan sekitar 5%."
+    },
+    {
+      "id": "ihk",
+      "istilah": "Indeks Harga Konsumen",
+      "alias": [
+        "ihk"
+      ],
+      "definisi": "Indeks yang mengukur perubahan harga sekelompok barang dan jasa yang dikonsumsi rumah tangga dari waktu ke waktu.",
+      "sumber": "BPS - Publikasi Inflasi",
+      "status": "approved",
+      "contoh": "Jika IHK naik dari 110 menjadi 115, harga barang dan jasa yang dipantau naik sekitar 4,5%."
+    },
+    {
+      "id": "ipm",
+      "istilah": "Indeks Pembangunan Manusia",
+      "alias": [
+        "ipm",
+        "pembangunan manusia"
+      ],
+      "kata_kunci": [
+        "tujuan ipm",
+        "ipm untuk apa",
+        "ipm mengukur apa"
+      ],
+      "definisi": "IPM bertujuan untuk mengukur capaian pembangunan manusia melalui kesehatan, pendidikan, dan standar hidup layak.",
+      "sumber": "BPS - Publikasi IPM",
+      "status": "approved",
+      "contoh": "IPM yang tinggi menunjukkan penduduk lebih sehat, lebih berpendidikan, dan hidup lebih layak."
+    },
+    {
+      "id": "tpt",
+      "istilah": "Tingkat Pengangguran Terbuka",
+      "alias": [
+        "tpt",
+        "pengangguran terbuka"
+      ],
+      "definisi": "Persentase penduduk usia kerja yang termasuk pengangguran terhadap total angkatan kerja.",
+      "sumber": "BPS - Publikasi Ketenagakerjaan",
+      "status": "approved",
+      "contoh": "Dari 100 orang angkatan kerja, jika 4 orang belum bekerja dan masih mencari pekerjaan, TPT sekitar 4%."
+    },
+    {
+      "id": "kemiskinan",
+      "istilah": "Kemiskinan",
+      "alias": [
+        "kemiskinan"
+      ],
+      "definisi": "Kondisi ketika penduduk tidak mampu memenuhi kebutuhan dasar makanan dan non-makanan yang layak.",
+      "sumber": "BPS - Publikasi Kemiskinan",
+      "status": "approved",
+      "contoh": "Seseorang yang pengeluaran per bulan di bawah Garis Kemiskinan dihitung sebagai penduduk miskin."
+    },
+    {
+      "id": "penduduk-miskin",
+      "istilah": "Penduduk Miskin",
+      "alias": [
+        "penduduk miskin"
+      ],
+      "definisi": "Penduduk yang pengeluaran per kapita per bulan berada di bawah Garis Kemiskinan.",
+      "sumber": "BPS - Publikasi Kemiskinan",
+      "status": "approved",
+      "contoh": "Jika Garis Kemiskinan Rp500.000 per bulan, penduduk yang pengeluarannya Rp450.000 termasuk penduduk miskin."
+    },
+    {
+      "id": "garis-kemiskinan",
+      "istilah": "Garis Kemiskinan",
+      "alias": [
+        "garis kemiskinan"
+      ],
+      "definisi": "Batas minimum pengeluaran per kapita per bulan untuk memenuhi kebutuhan makanan dan non-makanan yang layak.",
+      "sumber": "BPS - Publikasi Kemiskinan",
+      "status": "approved",
+      "contoh": "Misalnya batas kebutuhan layak Rp500.000 per kapita per bulan; pengeluaran di bawah angka itu dianggap belum layak."
+    },
+    {
+      "id": "p1",
+      "istilah": "Indeks Kedalaman Kemiskinan",
+      "alias": [
+        "p1",
+        "indeks kedalaman kemiskinan"
+      ],
+      "definisi": "Indeks yang mengukur rata-rata kesenjangan pengeluaran penduduk miskin terhadap Garis Kemiskinan.",
+      "sumber": "BPS - Publikasi Kemiskinan",
+      "status": "approved",
+      "contoh": "Garis Kemiskinan Rp500.000, rata-rata pengeluaran penduduk miskin Rp450.000; selisih Rp50.000 (10%) menggambarkan kedalaman kemiskinan."
+    },
+    {
+      "id": "p2",
+      "istilah": "Indeks Keparahan Kemiskinan",
+      "alias": [
+        "p2",
+        "indeks keparahan kemiskinan"
+      ],
+      "definisi": "Indeks yang mengukur ketimpangan pengeluaran di antara penduduk miskin.",
+      "sumber": "BPS - Publikasi Kemiskinan",
+      "status": "approved",
+      "contoh": "Jika pengeluaran penduduk miskin sangat timpang, ada yang mendekati garis kemiskinan dan ada yang jauh di bawahnya, P2 lebih tinggi."
+    },
+    {
+      "id": "pdrb",
+      "istilah": "PDRB",
+      "alias": [
+        "produk domestik regional bruto",
+        "pdrb"
+      ],
+      "definisi": "Nilai total barang dan jasa yang diproduksi di suatu wilayah dalam periode tertentu.",
+      "sumber": "BPS - Publikasi PDRB",
+      "status": "approved",
+      "contoh": "PDRB seperti nilai total barang dan jasa yang dihasilkan semua usaha di suatu daerah dalam satu tahun."
+    },
+    {
+      "id": "laju-pertumbuhan-penduduk",
+      "istilah": "Laju Pertumbuhan Penduduk",
+      "alias": [
+        "laju pertumbuhan penduduk"
+      ],
+      "definisi": "Persentase perubahan jumlah penduduk dalam periode tertentu dibandingkan periode sebelumnya.",
+      "sumber": "BPS - Publikasi Kependudukan",
+      "status": "approved",
+      "contoh": "Penduduk 100.000 jiwa menjadi 102.000 jiwa pada tahun berikutnya berarti tumbuh sekitar 2%."
+    },
+    {
+      "id": "kepadatan-penduduk",
+      "istilah": "Kepadatan Penduduk",
+      "alias": [
+        "kepadatan penduduk"
+      ],
+      "definisi": "Jumlah penduduk per kilometer persegi suatu wilayah.",
+      "sumber": "BPS - Publikasi Kependudukan",
+      "status": "approved",
+      "contoh": "1.000 penduduk di wilayah seluas 10 km2 berarti kepadatan 100 jiwa/km2."
+    },
+    {
+      "id": "rasio-jenis-kelamin",
+      "istilah": "Rasio Jenis Kelamin",
+      "alias": [
+        "rasio jenis kelamin",
+        "sex ratio"
+      ],
+      "definisi": "Jumlah penduduk laki-laki per 100 penduduk perempuan.",
+      "sumber": "BPS - Publikasi Kependudukan",
+      "status": "approved",
+      "contoh": "Rasio 105 berarti ada 105 laki-laki untuk setiap 100 perempuan."
+    },
+    {
+      "id": "inflasi-yoy",
+      "istilah": "Inflasi Year on Year",
+      "alias": [
+        "y-on-y",
+        "yoy",
+        "inflasi yoy",
+        "inflasi y-on-y"
+      ],
+      "definisi": "Persentase perubahan IHK pada suatu bulan dibandingkan bulan yang sama tahun sebelumnya.",
+      "sumber": "BPS - Publikasi Inflasi",
+      "status": "approved",
+      "contoh": "Harga naik 6% dibanding bulan yang sama tahun sebelumnya disebut inflasi YoY 6%."
+    },
+    {
+      "id": "inflasi-mtm",
+      "istilah": "Inflasi Month to Month",
+      "alias": [
+        "m-to-m",
+        "mtm",
+        "inflasi mtm",
+        "inflasi m-to-m"
+      ],
+      "definisi": "Persentase perubahan IHK pada suatu bulan dibandingkan bulan sebelumnya.",
+      "sumber": "BPS - Publikasi Inflasi",
+      "status": "approved",
+      "contoh": "Harga naik 0,5% dibanding bulan sebelumnya disebut inflasi MtM 0,5%."
+    },
+    {
+      "id": "inflasi-ytd",
+      "istilah": "Inflasi Year to Date",
+      "alias": [
+        "y-to-d",
+        "ytd",
+        "inflasi ytd",
+        "inflasi y-to-d"
+      ],
+      "definisi": "Persentase perubahan IHK dari awal tahun sampai bulan tertentu dibandingkan akhir tahun sebelumnya.",
+      "sumber": "BPS - Publikasi Inflasi",
+      "status": "approved",
+      "contoh": "Kenaikan harga sejak Januari sampai bulan tertentu dibanding akhir tahun sebelumnya disebut inflasi YtD."
+    },
+    {
+      "id": "andil-inflasi",
+      "istilah": "Andil Inflasi",
+      "alias": [
+        "andil",
+        "andil inflasi"
+      ],
+      "definisi": "Kontribusi suatu komoditas atau kelompok terhadap tingkat inflasi.",
+      "sumber": "BPS - Publikasi Inflasi",
+      "status": "approved",
+      "contoh": "Jika kelompok makanan menyumbang 0,5 poin dari total inflasi 2%, andil kelompok makanan 0,5 poin."
+    },
+    {
+      "id": "uji",
+      "istilah": "istilah uji",
+      "alias": [],
+      "definisi": "Ini adalah definisi uji.",
+      "sumber": "uji internal",
+      "status": "approved"
+    },
+    {
+      "id": "gini-ratio",
+      "istilah": "Gini Ratio",
+      "alias": [
+        "gini ratio",
+        "rasio gini",
+        "ratio gini",
+        "gini"
+      ],
+      "definisi": "Ukuran ketimpangan distribusi pengeluaran penduduk yang berkisar 0 sampai 1. Semakin tinggi nilainya, semakin besar ketimpangan.",
+      "sumber": "BPS - Publikasi Ketimpangan Pengeluaran Penduduk",
+      "status": "approved",
+      "contoh": "Gini 0 berarti semua orang berpendapatan sama; Gini mendekati 1 berarti distribusi sangat timpang."
+    },
+    {
+      "id": "inflasi-kelompok",
+      "istilah": "Inflasi Kelompok Pengeluaran",
+      "alias": [
+        "inflasi kelompok",
+        "kelompok pengeluaran",
+        "inflasi makanan",
+        "inflasi kelompok makanan"
+      ],
+      "kata_kunci": [
+        "inflasi kelompok pengeluaran"
+      ],
+      "definisi": "Inflasi yang dihitung untuk kelompok barang dan jasa tertentu, misalnya kelompok makanan, minuman, dan tembakau atau kelompok transportasi.",
+      "contoh": "Jika harga makanan, minuman, dan tembakau naik 6% dibanding tahun lalu, inflasi kelompok tersebut 6%.",
+      "sumber": "BPS - Publikasi Inflasi",
+      "status": "approved"
+    },
+    {
+      "id": "tpak",
+      "istilah": "Tingkat Partisipasi Angkatan Kerja",
+      "alias": [
+        "tpak",
+        "partisipasi angkatan kerja"
+      ],
+      "kata_kunci": [],
+      "definisi": "Persentase penduduk usia kerja yang termasuk angkatan kerja (bekerja atau sedang mencari pekerjaan) terhadap total penduduk usia kerja.",
+      "contoh": "Dari 100 penduduk usia kerja, jika 70 orang bekerja atau aktif mencari kerja, TPAK 70%.",
+      "sumber": "BPS - Publikasi Ketenagakerjaan",
+      "status": "approved"
+    },
+    {
+      "id": "pdrb-perkapita",
+      "istilah": "PDRB per Kapita",
+      "alias": [
+        "pdrb perkapita",
+        "pdrb per kapita",
+        "pendapatan per kapita daerah"
+      ],
+      "kata_kunci": [],
+      "definisi": "Nilai PDRB dibagi jumlah penduduk wilayah, menunjukkan rata-rata nilai produksi per penduduk dalam satu tahun.",
+      "contoh": "PDRB Rp40 miliar dibagi 400 ribu penduduk menghasilkan PDRB per kapita Rp100 juta.",
+      "sumber": "BPS - Publikasi PDRB",
+      "status": "approved"
+    },
+    {
+      "id": "pertumbuhan-ekonomi",
+      "istilah": "Pertumbuhan Ekonomi",
+      "alias": [
+        "pertumbuhan ekonomi",
+        "laju pertumbuhan ekonomi"
+      ],
+      "kata_kunci": [],
+      "definisi": "Persentase perubahan PDRB atas dasar harga konstan dibandingkan periode yang sama tahun sebelumnya.",
+      "contoh": "Jika PDRB riil naik dari 100 menjadi 105, pertumbuhan ekonomi 5%.",
+      "sumber": "BPS - Publikasi PDRB",
+      "status": "approved"
+    },
+    {
+      "id": "jumlah-penduduk",
+      "istilah": "Jumlah Penduduk",
+      "alias": [
+        "jumlah penduduk",
+        "populasi"
+      ],
+      "kata_kunci": [],
+      "definisi": "Banyaknya penduduk yang bertempat tinggal di suatu wilayah pada waktu tertentu.",
+      "contoh": "Jika sebuah kecamatan memiliki 25.000 penduduk, jumlah penduduk kecamatan itu 25.000 jiwa.",
+      "sumber": "BPS - Publikasi Kependudukan",
+      "status": "approved"
+    },
+    {
+      "id": "uhh",
+      "istilah": "Umur Harapan Hidup",
+      "alias": [
+        "umur harapan hidup",
+        "uhh"
+      ],
+      "kata_kunci": [],
+      "definisi": "Perkiraan usia yang dapat dicapai bayi yang baru lahir jika pola kematian saat ini tidak berubah.",
+      "contoh": "UHH 72 tahun berarti bayi yang lahir hari ini diperkirakan hidup sampai usia 72 tahun dengan pola kesehatan saat ini.",
+      "sumber": "BPS - Publikasi IPM",
+      "status": "approved"
+    },
+    {
+      "id": "hls",
+      "istilah": "Harapan Lama Sekolah",
+      "alias": [
+        "harapan lama sekolah",
+        "hls"
+      ],
+      "kata_kunci": [],
+      "definisi": "Perkiraan lama sekolah (tahun) yang akan dijalani anak usia masuk sekolah dengan kondisi pendidikan saat ini.",
+      "contoh": "HLS 13 tahun berarti anak yang baru masuk sekolah diperkirakan menempuh pendidikan sekitar 13 tahun.",
+      "sumber": "BPS - Publikasi IPM",
+      "status": "approved"
+    },
+    {
+      "id": "rls",
+      "istilah": "Rata-rata Lama Sekolah",
+      "alias": [
+        "rata rata lama sekolah",
+        "rata2 lama sekolah",
+        "rls"
+      ],
+      "kata_kunci": [],
+      "definisi": "Rata-rata jumlah tahun sekolah yang telah ditempuh penduduk usia 25 tahun ke atas.",
+      "contoh": "RLS 8,6 tahun berarti rata-rata penduduk usia 25 tahun ke atas menempuh sekolah sampai sekitar kelas VIII.",
+      "sumber": "BPS - Publikasi IPM",
+      "status": "approved"
+    },
+    {
+      "id": "penduduk-gender",
+      "istilah": "Penduduk Laki-laki dan Perempuan (Estimasi)",
+      "alias": [
+        "penduduk laki-laki",
+        "penduduk perempuan",
+        "jumlah penduduk laki-laki",
+        "jumlah penduduk perempuan",
+        "gender penduduk",
+        "komposisi penduduk menurut jenis kelamin"
+      ],
+      "kata_kunci": [
+        "laki-laki dan perempuan"
+      ],
+      "definisi": "Perkiraan jumlah penduduk laki-laki dan perempuan yang dihitung dari total penduduk dan rasio jenis kelamin (banyaknya laki-laki per 100 perempuan).",
+      "contoh": "Jika total penduduk 382.009 jiwa dengan rasio jenis kelamin 102, maka perempuan sekitar 189.113 jiwa dan laki-laki sekitar 192.896 jiwa.",
+      "sumber": "BPS - Publikasi Kependudukan",
+      "status": "approved"
+    },
+    {
+      "id": "kelompok-umur",
+      "istilah": "Penduduk Kelompok Umur",
+      "alias": [
+        "kelompok umur",
+        "penduduk menurut umur",
+        "struktur umur",
+        "komposisi umur"
+      ],
+      "kata_kunci": [
+        "umur 0-14",
+        "usia produktif"
+      ],
+      "definisi": "Penduduk yang dikelompokkan menurut rentang usia tertentu, misalnya 0–14 tahun, 15–64 tahun, dan 65 tahun ke atas.",
+      "contoh": "Dari 100.000 penduduk, jika 30.000 berusia 0–14 tahun, 62.000 berusia 15–64 tahun, dan 8.000 berusia 65 tahun ke atas, persentase kelompok umurnya 30%, 62%, dan 8%.",
+      "sumber": "BPS - Publikasi Kependudukan",
+      "status": "approved"
+    },
+    {
+      "id": "persentase-penduduk",
+      "istilah": "Persentase Penduduk",
+      "alias": [
+        "persentase penduduk",
+        "distribusi persentase penduduk",
+        "porsi penduduk"
+      ],
+      "kata_kunci": [
+        "sebaran penduduk"
+      ],
+      "definisi": "Perbandingan jumlah penduduk suatu wilayah terhadap jumlah penduduk seluruh wilayah yang lebih besar, dinyatakan dalam persen.",
+      "contoh": "Jika penduduk Kabupaten Banggai 382.009 jiwa dan Kecamatan Luwuk Selatan 25.591 jiwa, persentase penduduk Kecamatan Luwuk Selatan sekitar 6,70%.",
+      "sumber": "BPS - Publikasi Kependudukan",
+      "status": "approved"
+    },
+    {
+      "id": "pdrb-adhb",
+      "istilah": "PDRB Atas Dasar Harga Berlaku (ADHB)",
+      "alias": [
+        "adhb",
+        "harga berlaku",
+        "pdrb berlaku",
+        "pdrb harga berlaku"
+      ],
+      "kata_kunci": [
+        "atas dasar harga berlaku"
+      ],
+      "definisi": "Nilai PDRB yang dihitung menggunakan harga yang berlaku pada tahun tersebut (harga nominal/berjalan).",
+      "contoh": "Jika harga barang dan jasa naik, nilai PDRB ADHB ikut naik meskipun jumlah produksinya tetap.",
+      "sumber": "BPS - Publikasi PDRB",
+      "status": "approved"
+    },
+    {
+      "id": "pdrb-adhk",
+      "istilah": "PDRB Atas Dasar Harga Konstan (ADHK)",
+      "alias": [
+        "adhk",
+        "harga konstan",
+        "pdrb konstan",
+        "pdrb harga konstan"
+      ],
+      "kata_kunci": [
+        "atas dasar harga konstan",
+        "tahun dasar"
+      ],
+      "definisi": "Nilai PDRB yang dihitung menggunakan harga tahun dasar yang tetap sehingga perubahan nilainya mencerminkan pertumbuhan riil.",
+      "contoh": "Jika PDRB ADHK naik dari 100 menjadi 105, perekonomian tumbuh riil sekitar 5% tanpa terpengaruh kenaikan harga.",
+      "sumber": "BPS - Publikasi PDRB",
+      "status": "approved"
+    }
+  ]
 }

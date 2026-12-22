@@ -2,14 +2,27 @@
 
 const { getSql } = require('../lib/db');
 const { prefilterCocok } = require('../lib/prefilter');
+const { buildChart, buildKondef } = require('../lib/chart');
+const { buildFastAnswer } = require('../lib/fast-answer');
+const { attachChart } = require('../lib/comparison');
+const { fetchComparisonRows } = require('../lib/comparison-store');
 
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_MESSAGE_CHARS = 500;
 const UPSTREAM_TIMEOUT_MS = 55000;
 
-const TOPIC_WORDS = /(inflasi|ihk|harga|kemiskinan|miskin|gini|ketimpangan|pengangguran|tpt|tenaga kerja|penduduk|kependudukan|populasi|pdrb|ekonomi|ipm|pembangunan manusia|harapan hidup|pendidikan)/i;
-const FOLLOW_UP_START = /^(kalau|kalo|bagaimana|gimana|berapa|yang|tahun|untuk|dan|itu|nya|terus|lalu|sedangkan|trus|lanjut|lanjutkan)\b/i;
+const TOPIC_WORDS = /(inflasi|ihk|harga|kemiskinan|miskin|gini|ketimpangan|pengangguran|tpt|tpak|tenaga kerja|angkatan kerja|penduduk|kependudukan|populasi|pdrb|ekonomi|ipm|pembangunan manusia|harapan hidup|umur harapan|harapan lama sekolah|lama sekolah|pendidikan|p1|p2|kedalaman|keparahan|garis kemiskinan|uhh|hls|rls|pertumbuhan)/i;
+const FOLLOW_UP_START = /^(kalau|kalo|bagaimana|gimana|berapa|yang|tahun|untuk|dan|itu|nya|terus|lalu|sedangkan|trus|lanjut|lanjutkan|terbaru|terkini|terakhir|sekarang)\b/i;
 const CATALOG_QUERY = /(data\s+apa\s+saja|apa\s+saja\s+data|data\s+(apa\s+)?yang\s+(anda\s+)?miliki|data\s+tersedia|rentang\s+tahun|cakupan\s+data|daftar\s+data|dari\s+tahun\s+berapa|sampai\s+tahun\s+berapa|tahun\s+berapa\s+(saja|ke))/i;
+const N8N_KNOWN_WORDS = /(inflasi|ihk|harga|kemiskinan|miskin|gini|ketimpangan|pengangguran|tpt|tenaga kerja|penduduk|kependudukan|populasi|pdrb|ekonomi|ipm|pembangunan manusia|harapan hidup|pendidikan|garis kemiskinan|p1|p2|kepadatan|rasio|laju|komoditas|andil|sekolah|pengeluaran|bekerja|jiwa|jenis kelamin|statistik|indeks|persen|persentase|kecamatan)/i;
+
+function prepareN8nMessage(message) {
+  const value = String(message || '').trim();
+  if (value === '') return value;
+  if (/\b20\d{2}\b/.test(value) || N8N_KNOWN_WORDS.test(value)) return value;
+  if (TOPIC_WORDS.test(value)) return value + ' statistik';
+  return value;
+}
 
 function buildContextualMessage(body) {
   const message = String(body && body.message ? body.message : '').trim();
@@ -21,7 +34,8 @@ function buildContextualMessage(body) {
   }
 
   const isFollowUp = FOLLOW_UP_START.test(message)
-    || (/\b(20\d{2})\b/.test(message) && message.split(/\s+/).length <= 6);
+    || (/\b(20\d{2})\b/.test(message) && message.split(/\s+/).length <= 6)
+    || /^(terbaru|terkini|terakhir|sekarang|tahun\s+ini)[?!.\s]*$/i.test(message);
   if (!isFollowUp) {
     return message;
   }
@@ -37,7 +51,40 @@ function buildContextualMessage(body) {
     return message;
   }
 
-  return String(previous.content).trim() + ' — lanjutan: ' + message;
+  const previousText = String(previous.content).trim();
+  const years = Array.from(new Set(Array.from(message.matchAll(/\b(20\d{2})\b/g), (m) => Number(m[1])))).sort((a, b) => a - b);
+  const wantsLatest = /\b(terbaru|terkini|terakhir|sekarang)\b/i.test(message);
+  const hasReplacement = years.length > 0 || wantsLatest;
+  const residual = message
+    .replace(/\b(kalau|kalo|bagaimana|gimana|berapa|yang|tahun|untuk|dan|itu|nya|terus|lalu|sedangkan|trus|lanjut|lanjutkan|terbaru|terkini|terakhir|sekarang|di|ke|dari|pada|aja|saja|ya|dong|sih|data)\b/gi, ' ')
+    .replace(/[0-9\p{P}\p{S}]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (hasReplacement && residual === '') {
+    const replacement = years.length ? years.join(' dan ') : 'terbaru';
+    let newMessage = previousText;
+    let changed = false;
+    const patternTahun = /\btahun\s+(?:20\d{2}|terbaru|terkini|terakhir|sekarang)(?:\s*(?:dan|-|\u2013|sampai|hingga|s\/d)\s*20\d{2})*/iu;
+    const patternAngka = /\b20\d{2}(?:\s*(?:dan|-|\u2013|sampai|hingga|s\/d)\s*20\d{2})*\b/u;
+    if (patternTahun.test(newMessage)) {
+      newMessage = newMessage.replace(patternTahun, 'tahun ' + replacement);
+      changed = true;
+    } else if (patternAngka.test(newMessage)) {
+      newMessage = newMessage.replace(patternAngka, replacement);
+      changed = true;
+    }
+    if (!changed) {
+      newMessage = /\?\s*$/.test(newMessage)
+        ? newMessage.replace(/\?\s*$/, ' tahun ' + replacement + '?')
+        : newMessage + ' tahun ' + replacement;
+    }
+    if (newMessage.length <= 480) return newMessage;
+  }
+
+  const maxPrev = Math.max(60, 460 - message.length);
+  const clippedPrevious = previousText.length > maxPrev ? previousText.slice(0, maxPrev) : previousText;
+  return clippedPrevious + ' \u2014 lanjutan: ' + message;
 }
 
 const FALLBACK = {
@@ -45,13 +92,75 @@ const FALLBACK = {
   sources: []
 };
 
+function isUnavailableReply(text) {
+  const value = String(text || '').trim();
+  if (value === '') return false;
+  const head = Array.from(value).slice(0, 320).join('');
+  const patterns = [
+    /\bdata(?:\s+(?:tersebut|yang\s+(?:anda\s+)?(?:tanyakan|diminta|cari|dicari)|yang\s+dimaksud))?\s+(?:masih\s+)?(?:belum|tidak)\s+(?:tersedia|ada|ditemukan|tercatat|tersimpan|dipublikasikan)\b/iu,
+    /\b(?:belum|tidak)\s+(?:ada\s+)?data\b/iu,
+    /\b(?:belum|tidak)\s+tersedia\b/iu,
+    /\binformasi(?:\s+tersebut)?\s+(?:belum|tidak)\s+(?:tersedia|ada|ditemukan)\b/iu,
+    /\b(?:belum|tidak)\s+(?:memiliki|punya|menyediakan)\s+data\b/iu,
+    /\b(?:not|no)\s+(?:data\s+)?available\b/iu,
+    /\bdata\s+(?:not|isn't|is\s+not)\s+available\b/iu
+  ];
+  return patterns.some((pattern) => pattern.test(head));
+}
+
+function trimUnavailableReply(text) {
+  let value = String(text || '').trim();
+  if (!value || !isUnavailableReply(value)) return value;
+  const paragraphs = value.split(/\n\s*\n/);
+  let focus = '';
+  for (const paragraph of paragraphs) {
+    const candidate = paragraph.trim();
+    if (candidate && isUnavailableReply(candidate)) {
+      focus = candidate;
+      break;
+    }
+  }
+  if (!focus) focus = (paragraphs[0] || value).trim();
+  const normalized = focus.replace(/([.!?])\s+/g, '$1\n');
+  const sentences = normalized.split('\n').map((part) => part.trim()).filter(Boolean);
+  if (!sentences.length) return focus;
+  let unavailableIndex = 0;
+  for (let i = 0; i < sentences.length; i += 1) {
+    if (isUnavailableReply(sentences[i])) {
+      unavailableIndex = i;
+      break;
+    }
+  }
+  const polite = /^(?:Silakan|Silahkan|Anda\s+(?:bisa|dapat|boleh)|Mohon|Kunjungi|Cek|Hubungi|Terima\s+kasih|Semoga)\b/iu;
+  const kept = [];
+  for (let i = 0; i < sentences.length; i += 1) {
+    let sentence = sentences[i];
+    if (i <= unavailableIndex) {
+      const parts = sentence.split(/,\s*(?:namun|tetapi|akan\s+tetapi|sedangkan)\b/iu);
+      if (parts.length > 1) {
+        sentence = parts[0].replace(/[\s,;]+$/u, '');
+        if (!/[.!?]$/u.test(sentence)) sentence += '.';
+      }
+      kept.push(sentence);
+      continue;
+    }
+    const isPolite = polite.test(sentence) || /bps\.go\.id/i.test(sentence);
+    if (isUnavailableReply(sentence) || isPolite) {
+      kept.push(sentence);
+      continue;
+    }
+    break;
+  }
+  return kept.join(' ').trim();
+}
+
 async function maybeAnswerCatalog(req, body) {
   const message = String(body && body.message ? body.message : '').trim();
   if (!CATALOG_QUERY.test(message)) {
     return null;
   }
 
-  const staticReply = 'Data yang tersedia di SISTA mencakup topik inflasi, IPM, kemiskinan, kependudukan, pengangguran, dan PDRB, dengan rentang tahun 2018–2026.';
+  const staticReply = 'Data yang tersedia di SISTA mencakup inflasi, IPM, kemiskinan, kependudukan, pengangguran, PDRB, dan indikator makro lainnya sesuai data terbaru yang tersedia.';
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim() || 'https';
   if (!host) {
@@ -220,6 +329,14 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  if (/\b(miskin\s+ekstrem|ekstrim)\b/iu.test(message)) {
+    sendJson(res, 200, {
+      reply: 'Indikator penduduk miskin ekstrem tidak ditampilkan di SISTA. Silakan tanyakan tingkat kemiskinan, kedalaman kemiskinan (P1), atau keparahan kemiskinan (P2).',
+      sources: []
+    });
+    return;
+  }
+
   const catalogAnswer = await maybeAnswerCatalog(req, body);
   if (catalogAnswer) {
     sendJson(res, 200, catalogAnswer);
@@ -239,68 +356,95 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  const webhookUrl = process.env.N8N_WEBHOOK_URL;
-  if (!webhookUrl) {
-    console.error('[api/chat] N8N_WEBHOOK_URL belum diisi.');
-    sendJson(res, 500, {
-      reply: 'Server belum dikonfigurasi: N8N_WEBHOOK_URL belum diisi di environment Vercel.',
-      sources: []
-    });
-    return;
-  }
-
-  const outgoingBody = Object.assign({}, body, {
-    message: buildContextualMessage(body)
-  });
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
-
-  let upstream;
-  try {
-    upstream = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(outgoingBody),
-      signal: controller.signal
-    });
-  } catch (error) {
-    console.error('[api/chat] gagal menghubungi n8n:', error && error.message);
-    sendJson(res, 200, FALLBACK);
-    return;
-  } finally {
-    clearTimeout(timer);
-  }
-
-  const raw = await upstream.text();
-  if (!upstream.ok) {
-    console.error('[api/chat] n8n HTTP', upstream.status, raw.slice(0, 500));
-    sendJson(res, 200, FALLBACK);
-    return;
-  }
+  const contextualMessage = buildContextualMessage(body);
+  const preferredYears = Array.from(new Set(Array.from(String(message).matchAll(/\b(20\d{2})\b/g), (m) => Number(m[1])))).sort((a, b) => a - b);
 
   let data;
-  try {
-    data = JSON.parse(raw);
-  } catch (error) {
-    console.error('[api/chat] respons n8n bukan JSON valid');
-    sendJson(res, 200, FALLBACK);
-    return;
+  const fastAnswer = buildFastAnswer(contextualMessage, preferredYears);
+  if (fastAnswer) {
+    data = { reply: fastAnswer.reply, sources: [] };
+  } else {
+    const webhookUrl = process.env.N8N_WEBHOOK_URL;
+    if (!webhookUrl) {
+      console.error('[api/chat] N8N_WEBHOOK_URL belum diisi.');
+      sendJson(res, 500, {
+        reply: 'Server belum dikonfigurasi: N8N_WEBHOOK_URL belum diisi di environment Vercel.',
+        sources: []
+      });
+      return;
+    }
+
+    const outgoingBody = Object.assign({}, body, {
+      message: prepareN8nMessage(contextualMessage)
+    });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+
+    let upstream;
+    try {
+      upstream = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(outgoingBody),
+        signal: controller.signal
+      });
+    } catch (error) {
+      console.error('[api/chat] gagal menghubungi n8n:', error && error.message);
+      sendJson(res, 200, FALLBACK);
+      return;
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const raw = await upstream.text();
+    if (!upstream.ok) {
+      console.error('[api/chat] n8n HTTP', upstream.status, raw.slice(0, 500));
+      sendJson(res, 200, FALLBACK);
+      return;
+    }
+
+    try {
+      data = JSON.parse(raw);
+    } catch (error) {
+      console.error('[api/chat] respons n8n bukan JSON valid');
+      sendJson(res, 200, FALLBACK);
+      return;
+    }
+
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      sendJson(res, 200, FALLBACK);
+      return;
+    }
+    if (typeof data.reply !== 'string' || data.reply.trim() === '') {
+      console.error('[api/chat] respons n8n tanpa field reply');
+      sendJson(res, 200, FALLBACK);
+      return;
+    }
+    if (!Array.isArray(data.sources)) {
+      data.sources = [];
+    }
   }
 
-  if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    sendJson(res, 200, FALLBACK);
-    return;
-  }
-  if (typeof data.reply !== 'string' || data.reply.trim() === '') {
-    console.error('[api/chat] respons n8n tanpa field reply');
-    sendJson(res, 200, FALLBACK);
-    return;
-  }
-  if (!Array.isArray(data.sources)) {
+  if (isUnavailableReply(data.reply)) {
+    data.reply = trimUnavailableReply(data.reply);
     data.sources = [];
+    delete data.chart;
+    delete data.grafik;
+    delete data.kondef;
+  } else {
+    const baseChart = buildChart(contextualMessage, data.sources, preferredYears);
+    const comparisonRows = baseChart ? await fetchComparisonRows() : null;
+    const chart = baseChart ? attachChart(baseChart, comparisonRows) : baseChart;
+    if (chart) {
+      data.chart = chart;
+      const kondef = buildKondef(contextualMessage, chart);
+      if (kondef) {
+        data.kondef = kondef;
+      }
+    }
   }
 
   sendJson(res, 200, data);

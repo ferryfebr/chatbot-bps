@@ -67,6 +67,137 @@ function prefilter_teks_tanpa_data(string $teks): bool
     return true;
 }
 
+function prefilter_format_tahun(array $tahun): string
+{
+    $tahun = array_values(array_unique(array_map('intval', $tahun)));
+    sort($tahun);
+    if ($tahun === []) {
+        return '';
+    }
+    $bagian = [];
+    $mulai = $tahun[0];
+    $sebelum = $tahun[0];
+    for ($i = 1, $n = count($tahun); $i <= $n; $i++) {
+        $now = $i < $n ? $tahun[$i] : null;
+        if ($now !== null && $now === $sebelum + 1) {
+            $sebelum = $now;
+            continue;
+        }
+        if ($sebelum - $mulai >= 2) {
+            $bagian[] = $mulai . '–' . $sebelum;
+        } else {
+            for ($y = $mulai; $y <= $sebelum; $y++) {
+                $bagian[] = (string) $y;
+            }
+        }
+        if ($now !== null) {
+            $mulai = $now;
+            $sebelum = $now;
+        }
+    }
+    return implode(', ', $bagian);
+}
+
+function prefilter_katalog_dinamis(): ?string
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    $base = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR;
+    $documents = [];
+    foreach (['statistik.json', 'statistik_manual.json'] as $name) {
+        $file = $base . $name;
+        if (!is_file($file)) {
+            continue;
+        }
+        $payload = json_decode((string) file_get_contents($file), true);
+        if (!is_array($payload) || !isset($payload['documents']) || !is_array($payload['documents'])) {
+            continue;
+        }
+        foreach ($payload['documents'] as $doc) {
+            if (!is_array($doc)) {
+                continue;
+            }
+            if (($doc['status'] ?? '') === 'draft') {
+                continue;
+            }
+            $documents[] = $doc;
+        }
+    }
+    if ($documents === []) {
+        return $cache = null;
+    }
+    $label = [
+        'inflasi' => 'Inflasi',
+        'ipm' => 'IPM',
+        'kemiskinan' => 'Kemiskinan',
+        'kependudukan' => 'Kependudukan',
+        'pengangguran' => 'Pengangguran (TPT/TPAK)',
+        'pdrb' => 'PDRB',
+    ];
+    $topikTahun = [];
+    $globalTahun = [];
+    $macroTahun = [];
+    foreach ($documents as $doc) {
+        $tahun = [];
+        $sourceYears = (isset($doc['primary_years']) && is_array($doc['primary_years']) && $doc['primary_years'] !== [])
+            ? $doc['primary_years']
+            : ((isset($doc['years']) && is_array($doc['years'])) ? $doc['years'] : []);
+        foreach ($sourceYears as $year) {
+            $y = (int) $year;
+            if ($y >= 2000 && $y <= 2100) {
+                $tahun[$y] = true;
+            }
+        }
+        $tahun = array_keys($tahun);
+        $id = (string) ($doc['id'] ?? '');
+        $titleLower = strtolower((string) ($doc['title'] ?? ''));
+        $isMacro = str_contains($id, 'indikator-makro') || str_contains($titleLower, 'indikator makro');
+        if ($isMacro) {
+            // Ambil tahun yang benar-benar ada di baris data makro.
+            $fromText = [];
+            if (preg_match_all('/(20\d{2})\s*=\s*-?[\d.,]+/u', (string) ($doc['text'] ?? ''), $m)) {
+                foreach ($m[1] as $year) {
+                    $fromText[] = (int) $year;
+                }
+            }
+            $macroTahun = array_values(array_unique(array_merge($macroTahun, $fromText ?: $tahun)));
+            continue;
+        }
+        $topik = trim((string) ($doc['topik'] ?? ''));
+        if ($topik === '' || $tahun === []) {
+            continue;
+        }
+        foreach ($tahun as $y) {
+            $topikTahun[$topik][$y] = true;
+            $globalTahun[$y] = true;
+        }
+    }
+    foreach ($macroTahun as $y) {
+        $globalTahun[$y] = true;
+    }
+    if ($topikTahun === [] && $macroTahun === []) {
+        return $cache = null;
+    }
+    ksort($topikTahun);
+    $lines = ['Data yang tersedia di SISTA (BPS Kabupaten Banggai):'];
+    $urutan = ['inflasi', 'ipm', 'kemiskinan', 'kependudukan', 'pengangguran', 'pdrb'];
+    $keys = array_values(array_unique(array_merge(array_intersect($urutan, array_keys($topikTahun)), array_keys($topikTahun))));
+    foreach ($keys as $topik) {
+        $tahun = array_keys($topikTahun[$topik]);
+        $lines[] = '- ' . ($label[$topik] ?? ucfirst($topik)) . ': tahun ' . prefilter_format_tahun($tahun);
+    }
+    if ($macroTahun !== []) {
+        $lines[] = '- Indikator makro lain (Gini Ratio, P1/P2, TPAK, pertumbuhan ekonomi, jumlah penduduk, PDRB per kapita, UHH/HLS/RLS, dll.): tahun ' . prefilter_format_tahun($macroTahun);
+    }
+    if ($globalTahun !== []) {
+        $lines[] = 'Rentang tahun keseluruhan: ' . prefilter_format_tahun(array_keys($globalTahun)) . '.';
+    }
+    $lines[] = 'Contoh pertanyaan: "Berapa jumlah penduduk Kabupaten Banggai tahun terbaru?" atau "Apa itu P1?"';
+    return $cache = implode("\n", $lines);
+}
+
 function prefilter_cocok_template(string $teks, int $jumlahKata, bool $adaData, array $daftarTemplate): ?string
 {
     foreach ($daftarTemplate as $tpl) {
@@ -117,6 +248,12 @@ function prefilter_cocok_template(string $teks, int $jumlahKata, bool $adaData, 
         }
 
         if ($cocok) {
+            if (isset($tpl['id']) && (string) $tpl['id'] === 'katalog') {
+                $dinamis = prefilter_katalog_dinamis();
+                if ($dinamis !== null) {
+                    return $dinamis;
+                }
+            }
             $balasan = $tpl['balasan'] ?? '';
             $pilihan = [];
             if (is_string($balasan) && $balasan !== '') {
@@ -211,7 +348,7 @@ $pola = '/^(apa itu|apa yang dimaksud dengan|apa yang dimaksud|apa maksud dari|a
 
         $status = isset($entri['status']) && is_string($entri['status']) ? $entri['status'] : '';
         $definisi = isset($entri['definisi']) && is_string($entri['definisi']) ? trim($entri['definisi']) : '';
-        $sumber = isset($entri['sumber']) && is_string($entri['sumber']) ? trim($entri['sumber']) : '';
+        $contoh = isset($entri['contoh']) && is_string($entri['contoh']) ? trim($entri['contoh']) : '';
 
         if ($status !== 'approved' || $definisi === '') {
             return null;
@@ -222,8 +359,8 @@ $pola = '/^(apa itu|apa yang dimaksud dengan|apa yang dimaksud|apa maksud dari|a
             : $sisa;
 
         $balasan = $label . ': ' . $definisi;
-        if ($sumber !== '') {
-            $balasan .= "\nSumber: " . $sumber;
+        if ($contoh !== '') {
+            $balasan .= "\nContoh mudah: " . $contoh;
         }
 
         return ['reply' => $balasan, 'kategori' => 'definisi'];

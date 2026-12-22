@@ -63,24 +63,26 @@ toastTimer: null,
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     chart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15h3v-4H7zm5 0h3V8h-3zm5 0h3V6h-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     award: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 12.8 8 21l4-2.4 4 2.4-1.2-8.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    briefcase: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3 12.5c3 1.4 6 2.1 9 2.1s6-.7 9-2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7m-8 0 .8 12.5h8.4L17 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
-  var BOT_AVATAR = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#FFE8D6"/><rect x="12" y="14" width="24" height="20" rx="8" fill="#F97316"/><rect x="16" y="18" width="16" height="12" rx="5" fill="#FFF7EE"/><circle cx="21" cy="24" r="2.2" fill="#3B2A1D"/><circle cx="27" cy="24" r="2.2" fill="#3B2A1D"/><path d="M21 28c1.5 1.6 4.5 1.6 6 0" stroke="#F97316" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M18 34v3M30 34v3" stroke="#EA580C" stroke-width="2" stroke-linecap="round"/></svg>';
+  var BOT_AVATAR = '<img class="msg-avatar-img" src="assets/maskot-kepala-128.png?v=2" alt="" width="36" height="36" decoding="async">';
 
   var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 12.5 4 4L17 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 16.5 9-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/></svg>';
 
   function normalizeQuick(list) {
 var fallback = [
-      { label: 'Cari data penduduk', hint: 'Jumlah & sebaran', prompt: 'Berapa jumlah penduduk Kabupaten Banggai tahun terbaru?', icon: 'users' },
-      { label: 'Inflasi Banggai', hint: 'Indikator bulanan', prompt: 'Berapa inflasi Kabupaten Banggai terbaru?', icon: 'trend' },
+      { label: 'Penduduk', hint: 'Jumlah & sebaran', prompt: 'Berapa jumlah penduduk Kabupaten Banggai tahun terbaru?', icon: 'users' },
       { label: 'Kemiskinan', hint: 'Garis kemiskinan', prompt: 'Bagaimana kondisi kemiskinan Kabupaten Banggai terbaru?', icon: 'heart' },
+      { label: 'IPM', hint: 'Pembangunan manusia', prompt: 'Berapa IPM Kabupaten Banggai terbaru?', icon: 'award' },
+      { label: 'Inflasi', hint: 'Indikator bulanan', prompt: 'Berapa inflasi Kabupaten Banggai terbaru?', icon: 'trend' },
       { label: 'PDRB', hint: 'Ekonomi wilayah', prompt: 'Berapa PDRB Kabupaten Banggai terbaru?', icon: 'chart' },
-      { label: 'IPM Banggai', hint: 'Pembangunan manusia', prompt: 'Berapa IPM Kabupaten Banggai terbaru?', icon: 'award' }
+      { label: 'TPT', hint: 'Tingkat pengangguran', prompt: 'Berapa tingkat pengangguran terbuka (TPT) Kabupaten Banggai terbaru?', icon: 'briefcase' }
     ];
     if (!Array.isArray(list) || !list.length) return fallback;
-    var icons = ['users', 'trend', 'heart', 'chart', 'award'];
+    var icons = ['users', 'heart', 'award', 'trend', 'chart', 'briefcase'];
     var output = list.map(function (item, index) {
       if (typeof item === 'string') {
         return { label: item, hint: '', prompt: item, icon: icons[index % icons.length] };
@@ -129,13 +131,13 @@ var fallback = [
 
   function truncate(text, max) {
     var value = String(text || '');
-    return value.length > max ? value.slice(0, max - 1) + 'â€¦' : value;
+    return value.length > max ? value.slice(0, max - 1) + '\u2026' : value;
   }
 
   function titleFrom(text) {
     var value = stripText(text);
     if (!value) return 'Percakapan baru';
-    return truncate(value, 48);
+    return truncate(value, 80);
   }
 
   function formatTime(timestamp) {
@@ -233,6 +235,481 @@ var fallback = [
     return data.sources || data.references || data.citations || data.source || [];
   }
 
+  var chartCounter = 0;
+  var CHART_COLORS = ['#FF540C', '#336468', '#B7791F', '#7A5AF8', '#0F9D8A', '#D6336C', '#3B82F6', '#8B6F47', '#E8590C', '#2B8A3E', '#7950F2', '#C2255C', '#0C8599', '#A0522D'];
+
+  function normalizeChart(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var labels = [];
+    var series = [];
+    var highlightIndexes = [];
+    var highlightLabel = raw.highlightLabel ? String(raw.highlightLabel) : '';
+
+    if (Array.isArray(raw.labels) && Array.isArray(raw.series)) {
+      labels = raw.labels.map(function (item) { return String(item); });
+      raw.series.forEach(function (item) {
+        if (!item || typeof item !== 'object') return;
+        var vals = Array.isArray(item.values) ? item.values : [];
+        var clean = [];
+        for (var i = 0; i < labels.length; i++) {
+          var value = vals[i];
+          if (value === null || value === undefined || value === '') {
+            clean.push(null);
+          } else {
+            var num = Number(value);
+            clean.push(isFinite(num) ? num : null);
+          }
+        }
+        var finiteCount = clean.filter(function (value) { return value !== null; }).length;
+        if (!finiteCount) return;
+        series.push({
+          name: item.name ? String(item.name) : '',
+          values: clean
+        });
+      });
+      if (Array.isArray(raw.highlightIndexes)) {
+        raw.highlightIndexes.forEach(function (item) {
+          var index = Math.round(Number(item));
+          if (index >= 0 && index < labels.length && highlightIndexes.indexOf(index) === -1) {
+            highlightIndexes.push(index);
+          }
+        });
+      }
+    } else {
+      // Kompatibilitas data riwayat format lama: { years, values, highlightYears }.
+      var rawYears = Array.isArray(raw.years) ? raw.years : [];
+      var rawValues = Array.isArray(raw.values) ? raw.values : [];
+      var pairs = [];
+      var total = Math.min(rawYears.length, rawValues.length);
+      for (var p = 0; p < total; p++) {
+        var year = Math.round(Number(rawYears[p]));
+        var val = Number(rawValues[p]);
+        if (!isFinite(year) || year < 1900 || year > 2200 || !isFinite(val)) continue;
+        pairs.push({ year: year, value: val });
+      }
+      pairs.sort(function (a, b) { return a.year - b.year; });
+      var dedup = [];
+      pairs.forEach(function (pair) {
+        if (dedup.length && dedup[dedup.length - 1].year === pair.year) {
+          dedup[dedup.length - 1] = pair;
+        } else {
+          dedup.push(pair);
+        }
+      });
+      if (dedup.length >= 2) {
+        labels = dedup.map(function (pair) { return String(pair.year); });
+        series = [{ name: '', values: dedup.map(function (pair) { return pair.value; }) }];
+        var oldHighlights = Array.isArray(raw.highlightYears) ? raw.highlightYears.slice() : [];
+        oldHighlights.forEach(function (item) {
+          var index = dedup.findIndex(function (pair) { return pair.year === Math.round(Number(item)); });
+          if (index !== -1 && highlightIndexes.indexOf(index) === -1) highlightIndexes.push(index);
+        });
+        oldHighlights.sort(function (a, b) { return Number(a) - Number(b); });
+        if (!highlightLabel) highlightLabel = oldHighlights.join(', ');
+      }
+    }
+
+    if (labels.length < 2 || !series.length) return null;
+    var allFinite = 0;
+    series.forEach(function (item) {
+      allFinite += item.values.filter(function (value) { return value !== null; }).length;
+    });
+    if (allFinite < 2) return null;
+    highlightIndexes.sort(function (a, b) { return a - b; });
+
+    var comparisons = [];
+    if (Array.isArray(raw.comparison)) {
+      raw.comparison.forEach(function (entry) {
+        if (!entry || typeof entry !== 'object') return;
+        var rows = [];
+        if (Array.isArray(entry.rows)) {
+          entry.rows.forEach(function (row) {
+            if (!row || typeof row !== 'object') return;
+            var year = Math.round(Number(row.year));
+            var b = row.banggai === null || row.banggai === undefined ? null : Number(row.banggai);
+            var s = row.sulawesi_tengah === null || row.sulawesi_tengah === undefined ? null : Number(row.sulawesi_tengah);
+            var share = row.share_percent === null || row.share_percent === undefined ? null : Number(row.share_percent);
+            var diff = row.difference === null || row.difference === undefined ? null : Number(row.difference);
+            var rawMonth = row.bulan !== undefined && row.bulan !== null ? row.bulan : row.month;
+            var month = rawMonth === undefined || rawMonth === null || rawMonth === '' ? null : Number(rawMonth);
+            if (!isFinite(year)) return;
+            rows.push({
+              year: year,
+              bulan: month !== null && isFinite(month) && month >= 1 && month <= 12 ? Math.round(month) : null,
+              period: row.period ? String(row.period) : '',
+              banggai: b !== null && isFinite(b) ? b : null,
+              sulawesi_tengah: s !== null && isFinite(s) ? s : null,
+              share_percent: share !== null && isFinite(share) ? share : null,
+              difference: diff !== null && isFinite(diff) ? diff : null
+            });
+          });
+        }
+        if (!rows.length) return;
+        comparisons.push({
+          indicator: entry.indicator ? String(entry.indicator) : '',
+          unit: entry.unit ? String(entry.unit) : '',
+          region: entry.region ? String(entry.region) : 'Sulawesi Tengah',
+          additive: !!entry.additive,
+          monthly: !!entry.monthly || rows.some(function (row) { return row.bulan !== null; }),
+          rows: rows
+        });
+      });
+    }
+
+    return {
+      title: raw.title ? String(raw.title) : 'Perbandingan antar periode',
+      unit: raw.unit ? String(raw.unit) : '',
+      axis: raw.axis === 'month' ? 'month' : 'year',
+      labels: labels,
+      series: series,
+      highlightIndexes: highlightIndexes,
+      highlightLabel: highlightLabel,
+      comparison: comparisons,
+      conceptId: raw.concept_id ? String(raw.concept_id) : ''
+    };
+  }
+
+  function pickChart(data) {
+    if (!data || typeof data !== 'object') return null;
+    return normalizeChart(data.chart || data.grafik || null);
+  }
+
+  function normalizeKondef(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var definisi = raw.definisi ? String(raw.definisi).trim() : '';
+    if (!definisi) return null;
+    var terkait = [];
+    if (Array.isArray(raw.terkait)) {
+      raw.terkait.forEach(function (item) {
+        if (!item || typeof item !== 'object') return;
+        var def = item.definisi ? String(item.definisi).trim() : '';
+        if (!def) return;
+        terkait.push({
+          istilah: item.istilah ? String(item.istilah).trim() : '',
+          definisi: def,
+          contoh: item.contoh ? String(item.contoh).trim() : ''
+        });
+      });
+    }
+    return {
+      istilah: raw.istilah ? String(raw.istilah).trim() : '',
+      definisi: definisi,
+      contoh: raw.contoh ? String(raw.contoh).trim() : '',
+      terkait: terkait
+    };
+  }
+
+  function pickKondef(data) {
+    if (!data || typeof data !== 'object') return null;
+    return normalizeKondef(data.kondef || null);
+  }
+
+  function renderKondef(kondef) {
+    if (!kondef) return '';
+    var relatedHtml = '';
+    if (Array.isArray(kondef.terkait) && kondef.terkait.length) {
+      relatedHtml = '<div class="kondef-related">' + kondef.terkait.map(function (item) {
+        return '<div class="kondef-related-item">' +
+          (item.istilah ? '<div class="kondef-related-title">' + escapeHtml(item.istilah) + '</div>' : '') +
+          '<p class="kondef-related-def">' + escapeHtml(item.definisi) + '</p>' +
+          (item.contoh ? '<p class="kondef-related-example">Contoh: ' + escapeHtml(item.contoh) + '</p>' : '') +
+        '</div>';
+      }).join('') + '</div>';
+    }
+    return '<div class="kondef-card">' +
+      '<div class="kondef-label">Konsep &amp; Definisi</div>' +
+      (kondef.istilah ? '<div class="kondef-title">' + escapeHtml(kondef.istilah) + '</div>' : '') +
+      '<p class="kondef-def">' + escapeHtml(kondef.definisi) + '</p>' +
+      (kondef.contoh ? '<p class="kondef-example"><strong>Contoh mudah:</strong> ' + escapeHtml(kondef.contoh) + '</p>' : '') +
+      relatedHtml +
+    '</div>';
+  }
+
+  function idNumber(value, maxDecimals) {
+    try {
+      return Number(value).toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: maxDecimals
+      });
+    } catch (error) {
+      return String(value);
+    }
+  }
+
+  function formatReplyDecimals(text) {
+    if (!text) return '';
+    return String(text).replace(/(^|[^\w.,])(-?\d+)([.,])(\d+)(?=$|[^\w.,])/g, function (match, prefix, intPart, sep, frac) {
+      if (sep === ',') {
+        if (frac.length <= 2) return prefix + intPart + ',' + frac;
+        var n1 = Number(intPart + '.' + frac);
+        if (!isFinite(n1)) return match;
+        return prefix + idNumber(n1, 2);
+      }
+      if (frac.length >= 4) {
+        var n2 = Number(intPart + '.' + frac);
+        if (!isFinite(n2)) return match;
+        return prefix + idNumber(n2, 2);
+      }
+      if (frac.length <= 2) {
+        return prefix + intPart + ',' + frac;
+      }
+      if (/^-?0$/.test(intPart)) {
+        var n3 = Number(intPart + '.' + frac);
+        if (!isFinite(n3)) return match;
+        return prefix + idNumber(n3, 2);
+      }
+      return match;
+    });
+  }
+
+  function formatChartFull(value) {
+    if (Math.abs(value - Math.round(value)) < 1e-9) {
+      return idNumber(value, 0);
+    }
+    return idNumber(value, 2);
+  }
+
+  function formatChartAxis(value, range) {
+    if (Math.abs(value) >= 1000) {
+      return idNumber(value, 0);
+    }
+    var step = range / 2;
+    var decimals = step >= 10 ? 0 : (step >= 1 ? 1 : 2);
+    try {
+      return value.toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      });
+    } catch (error) {
+      return value.toFixed(decimals);
+    }
+  }
+
+  function renderChart(chart) {
+    if (!chart || !chart.labels || chart.labels.length < 2 || !chart.series || !chart.series.length) return '';
+    chartCounter += 1;
+    var uid = 'sistaChart' + chartCounter;
+    var compact = typeof window !== 'undefined' && window.innerWidth <= 640;
+    var W = compact ? 310 : 440;
+    var H = compact ? 206 : 232;
+    var padL = compact ? 48 : 52;
+    var padR = 14;
+    var padT = 24;
+    var padB = 32;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var bottomY = padT + plotH;
+    var count = chart.labels.length;
+    var multi = chart.series.length > 1;
+    var showAllLabels = !multi || (count * chart.series.length <= 26);
+
+    var allValues = [];
+    chart.series.forEach(function (item) {
+      item.values.forEach(function (value) {
+        if (value !== null && isFinite(value)) allValues.push(value);
+      });
+    });
+    if (!allValues.length) return '';
+    var minValue = Math.min.apply(null, allValues);
+    var maxValue = Math.max.apply(null, allValues);
+    var range = maxValue - minValue;
+    if (range === 0) range = Math.max(Math.abs(maxValue) * 0.1, 1);
+    var padding = range * 0.18;
+    var yMin = minValue - padding;
+    var yMax = maxValue + padding;
+    if (minValue >= 0 && yMin < 0) yMin = 0;
+    if (yMax <= yMin) yMax = yMin + 1;
+    var span = yMax - yMin;
+
+    function xAt(index) {
+      return padL + (index / (count - 1)) * plotW;
+    }
+    function yAt(value) {
+      return padT + ((yMax - value) / span) * plotH;
+    }
+
+    var highlightMap = {};
+    chart.highlightIndexes.forEach(function (index) { highlightMap[index] = true; });
+
+    var ticks = [yMax, (yMax + yMin) / 2, yMin];
+    var gridHtml = ticks.map(function (tick) {
+      var y = yAt(tick);
+      return '<line class="chart-grid" x1="' + padL + '" y1="' + y.toFixed(2) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(2) + '"/>' +
+        '<text class="chart-axis-text chart-axis-y" x="' + (padL - 8) + '" y="' + (y + 3.4).toFixed(2) + '" text-anchor="end">' +
+        escapeHtml(formatChartAxis(tick, range)) + '</text>';
+    }).join('');
+
+    var bandHtml = chart.highlightIndexes.map(function (index) {
+      var x = xAt(index);
+      var bandWidth = Math.min(30, Math.max(18, plotW / count - 4));
+      return '<rect class="chart-band" x="' + (x - bandWidth / 2).toFixed(2) + '" y="' + padT + '" width="' + bandWidth.toFixed(2) + '" height="' + plotH + '" rx="10"/>' +
+        '<line class="chart-guide" x1="' + x.toFixed(2) + '" y1="' + padT + '" x2="' + x.toFixed(2) + '" y2="' + bottomY + '"/>';
+    }).join('');
+
+    var xLabelsHtml = chart.labels.map(function (label, index) {
+      return '<text class="chart-axis-text chart-year' + (highlightMap[index] ? ' is-highlight' : '') +
+        '" x="' + xAt(index).toFixed(2) + '" y="' + (H - 9) + '" text-anchor="middle">' + escapeHtml(label) + '</text>';
+    }).join('');
+
+    var seriesHtml = chart.series.map(function (item, seriesIndex) {
+      var color = multi ? CHART_COLORS[seriesIndex % CHART_COLORS.length] : '';
+      var style = color ? ' style="--series-color:' + color + '"' : '';
+      var points = [];
+      var lineParts = [];
+      var started = false;
+      for (var i = 0; i < count; i++) {
+        var value = item.values[i];
+        if (value === null || !isFinite(value)) {
+          started = false;
+          continue;
+        }
+        var x = xAt(i);
+        var y = yAt(value);
+        points.push({ index: i, x: x, y: y, value: value });
+        lineParts.push((started ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2));
+        started = true;
+      }
+      if (!points.length) return '';
+      var linePath = lineParts.join(' ');
+      var seriesInner = '';
+      var showArea = !multi && points.length === count;
+      if (showArea) {
+        var areaPath = linePath +
+          ' L' + points[points.length - 1].x.toFixed(2) + ' ' + bottomY.toFixed(2) +
+          ' L' + points[0].x.toFixed(2) + ' ' + bottomY.toFixed(2) + ' Z';
+        seriesInner += '<path class="chart-area" d="' + areaPath + '" fill="url(#' + uid + 'Fill)"/>';
+      }
+      seriesInner += '<path class="chart-line" pathLength="1" d="' + linePath + '"/>';
+
+      var pointsHtml = points.map(function (point) {
+        var isHighlight = !!highlightMap[point.index];
+        var delay = 360 + point.index * (multi ? 40 : 70) + seriesIndex * 35;
+        var fullValue = formatChartFull(point.value);
+        var title = (item.name ? item.name + ', ' : '') + chart.labels[point.index] + ': ' + fullValue +
+          (chart.unit ? ' ' + chart.unit : '');
+        if (!isHighlight) {
+          var pointLabelHtml = '';
+          if (showAllLabels) {
+            var labelAbove = !(multi && seriesIndex % 2 === 1);
+            var valueY = labelAbove ? point.y - 9 : point.y + 17;
+            if (valueY < padT + 5) valueY = point.y + 17;
+            if (valueY > bottomY - 2) valueY = point.y - 9;
+            pointLabelHtml = '<text class="chart-point-label" x="' + point.x.toFixed(2) + '" y="' + valueY.toFixed(2) +
+              '" text-anchor="middle">' + escapeHtml(fullValue) + '</text>';
+          }
+          return '<g class="chart-point-group" style="animation-delay:' + delay + 'ms">' +
+            '<circle class="chart-point" cx="' + point.x.toFixed(2) + '" cy="' + point.y.toFixed(2) + '" r="' + (multi ? 3.3 : 3.7) + '">' +
+            '<title>' + escapeHtml(title) + '</title></circle>' + pointLabelHtml + '</g>';
+        }
+        var showTag = !multi || chart.series.length <= 4;
+        var tagHtml = '';
+        if (showTag) {
+          var label = fullValue;
+          var textWidth = Math.max(36, label.length * 6.5 + 16);
+          var labelX = Math.min(Math.max(point.x, padL + textWidth / 2), W - padR - textWidth / 2);
+          var labelY = point.y - 15;
+          if (labelY - 12 < padT) labelY = point.y + 23;
+          tagHtml = '<g class="chart-value-tag" style="animation-delay:' + (delay + 170) + 'ms">' +
+            '<rect class="chart-value-bg" x="' + (labelX - textWidth / 2).toFixed(2) + '" y="' + (labelY - 12).toFixed(2) + '" width="' + textWidth.toFixed(2) + '" height="21" rx="10.5"/>' +
+            '<text class="chart-value-text" x="' + labelX.toFixed(2) + '" y="' + (labelY + 2.8).toFixed(2) + '" text-anchor="middle">' + escapeHtml(label) + '</text>' +
+            '</g>';
+        }
+        return '<g class="chart-point-group is-highlight" style="animation-delay:' + delay + 'ms">' +
+          (multi ? '' : '<circle class="chart-halo" cx="' + point.x.toFixed(2) + '" cy="' + point.y.toFixed(2) + '" r="9"/>') +
+          '<circle class="chart-point is-highlight" cx="' + point.x.toFixed(2) + '" cy="' + point.y.toFixed(2) + '" r="' + (multi ? 4.8 : 5.2) + '">' +
+          '<title>' + escapeHtml(title) + '</title></circle>' +
+          tagHtml +
+          '</g>';
+      }).join('');
+
+      return '<g class="chart-series"' + style + '>' + seriesInner + pointsHtml + '</g>';
+    }).join('');
+
+    var legendHtml = '';
+    if (!multi) {
+      var highlightText = chart.highlightLabel || chart.highlightIndexes.map(function (index) {
+        return chart.labels[index];
+      }).join(', ');
+      if (highlightText) {
+        legendHtml += '<span class="chart-legend-item is-highlight"><i aria-hidden="true"></i>' +
+          escapeHtml(highlightText) + ' (ditanyakan)</span>';
+      }
+      legendHtml += '<span class="chart-legend-item"><i aria-hidden="true"></i>' +
+        (chart.axis === 'month' ? 'Bulan lain' : 'Tahun lain') + '</span>';
+    } else {
+      chart.series.forEach(function (item, index) {
+        var color = CHART_COLORS[index % CHART_COLORS.length];
+        legendHtml += '<span class="chart-legend-item"><i aria-hidden="true" style="background-color:' + color + '"></i>' +
+          escapeHtml(item.name || 'Seri ' + (index + 1)) + '</span>';
+      });
+      if (chart.highlightLabel && chart.highlightIndexes.length) {
+        legendHtml += '<span class="chart-legend-note">Sorotan: ' + escapeHtml(chart.highlightLabel) + '</span>';
+      }
+    }
+
+    var comparisonHtml = '';
+    if (Array.isArray(chart.comparison) && chart.comparison.length) {
+      var focusLabels = {};
+      var focusMonths = {};
+      chart.highlightIndexes.forEach(function (index) {
+        focusLabels[chart.labels[index]] = true;
+        focusMonths[index + 1] = true;
+      });
+      chart.comparison.forEach(function (entry) {
+        var rows = entry.rows || [];
+        var isMonthly = !!entry.monthly || rows.some(function (row) { return row.bulan !== null; });
+        var chosen = isMonthly
+          ? rows.filter(function (row) { return row.bulan !== null && focusMonths[row.bulan]; })
+          : rows.filter(function (row) { return focusLabels[String(row.year)]; });
+        if (!chosen.length) chosen = rows.slice(-1);
+        chosen.slice(0, 2).forEach(function (row) {
+          var parts = [];
+          if (row.banggai !== null) parts.push('Banggai ' + formatChartFull(row.banggai));
+          if (row.sulawesi_tengah !== null) parts.push('Sulteng ' + formatChartFull(row.sulawesi_tengah));
+          var note = '';
+          if (entry.additive && row.share_percent !== null) {
+            note = 'Kontribusi terhadap Sulteng ' + idNumber(row.share_percent, 2) + '%';
+          } else if (row.difference !== null) {
+            note = 'Selisih ' + (row.difference > 0 ? '+' : '') + idNumber(row.difference, 2) + (entry.unit ? ' ' + entry.unit : '');
+          }
+          var periodLabel = row.period || (row.bulan ? 'Bulan ' + row.bulan + ' ' + row.year : String(row.year));
+          comparisonHtml += '<div class="chart-comparison-note">' +
+            '<span class="chart-comparison-label">' + escapeHtml(entry.indicator || 'Perbandingan') + ' ' + escapeHtml(periodLabel) + '</span>' +
+            '<span class="chart-comparison-text">' + escapeHtml(parts.join(' · ')) + (note ? ' · ' + escapeHtml(note) : '') + '</span>' +
+          '</div>';
+        });
+      });
+    }
+
+    var rangeLabel = chart.axis === 'month'
+      ? 'bulan ' + chart.labels[0] + ' sampai ' + chart.labels[count - 1]
+      : 'tahun ' + chart.labels[0] + ' sampai ' + chart.labels[count - 1];
+    var ariaLabel = 'Grafik garis ' + chart.title + ', ' + rangeLabel;
+    if (chart.highlightIndexes.length) {
+      ariaLabel += ', menyorot ' + (chart.highlightLabel || chart.highlightIndexes.map(function (index) {
+        return chart.labels[index];
+      }).join(', '));
+    }
+
+    return '<div class="chart-card">' +
+      '<div class="chart-head">' +
+        '<div class="chart-title">' + escapeHtml(chart.title) + '</div>' +
+        (chart.unit ? '<div class="chart-unit">' + escapeHtml(chart.unit) + '</div>' : '') +
+      '</div>' +
+      '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escapeHtml(ariaLabel) + '" focusable="false">' +
+        '<defs><linearGradient id="' + uid + 'Fill" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop class="chart-stop-top" offset="0%"/><stop class="chart-stop-bottom" offset="100%"/>' +
+        '</linearGradient></defs>' +
+        gridHtml +
+        bandHtml +
+        seriesHtml +
+        xLabelsHtml +
+      '</svg>' +
+      '<div class="chart-legend">' + legendHtml + '</div>' +
+      comparisonHtml +
+    '</div>';
+  }
+
   function hasUserMessages(session) {
     if (!session || !Array.isArray(session.messages)) return false;
     for (var i = 0; i < session.messages.length; i++) {
@@ -253,6 +730,71 @@ var fallback = [
     }
   }
 
+  function isUnavailableReply(text) {
+    var value = String(text || '').trim();
+    if (!value) return false;
+    var head = value.slice(0, 320);
+    var patterns = [
+      /\bdata(?:\s+(?:tersebut|yang\s+(?:anda\s+)?(?:tanyakan|diminta|cari|dicari)|yang\s+dimaksud))?\s+(?:masih\s+)?(?:belum|tidak)\s+(?:tersedia|ada|ditemukan|tercatat|tersimpan|dipublikasikan)\b/iu,
+      /\b(?:belum|tidak)\s+(?:ada\s+)?data\b/iu,
+      /\b(?:belum|tidak)\s+tersedia\b/iu,
+      /\binformasi(?:\s+tersebut)?\s+(?:belum|tidak)\s+(?:tersedia|ada|ditemukan)\b/iu,
+      /\b(?:belum|tidak)\s+(?:memiliki|punya|menyediakan)\s+data\b/iu,
+      /\b(?:not|no)\s+(?:data\s+)?available\b/iu,
+      /\bdata\s+(?:not|isn't|is\s+not)\s+available\b/iu
+    ];
+    for (var i = 0; i < patterns.length; i++) {
+      if (patterns[i].test(head)) return true;
+    }
+    return false;
+  }
+
+  function trimUnavailableReply(text) {
+    var value = String(text || '').trim();
+    if (!value || !isUnavailableReply(value)) return value;
+    var paragraphs = value.split(/\n\s*\n/);
+    var focus = '';
+    for (var p = 0; p < paragraphs.length; p++) {
+      var candidate = paragraphs[p].trim();
+      if (candidate && isUnavailableReply(candidate)) {
+        focus = candidate;
+        break;
+      }
+    }
+    if (!focus) focus = (paragraphs[0] || value).trim();
+    var normalized = focus.replace(/([.!?])\s+/g, '$1\n');
+    var sentences = normalized.split('\n').map(function (part) { return part.trim(); }).filter(Boolean);
+    if (!sentences.length) return focus;
+    var unavailableIndex = 0;
+    for (var i = 0; i < sentences.length; i++) {
+      if (isUnavailableReply(sentences[i])) {
+        unavailableIndex = i;
+        break;
+      }
+    }
+    var polite = /^(?:Silakan|Silahkan|Anda\s+(?:bisa|dapat|boleh)|Mohon|Kunjungi|Cek|Hubungi|Terima\s+kasih|Semoga)\b/iu;
+    var kept = [];
+    for (var j = 0; j < sentences.length; j++) {
+      var sentence = sentences[j];
+      if (j <= unavailableIndex) {
+        var parts = sentence.split(/,\s*(?:namun|tetapi|akan\s+tetapi|sedangkan)\b/iu);
+        if (parts.length > 1) {
+          sentence = parts[0].replace(/[\s,;]+$/u, '');
+          if (!/[.!?]$/u.test(sentence)) sentence += '.';
+        }
+        kept.push(sentence);
+        continue;
+      }
+      var isPolite = polite.test(sentence) || /bps\.go\.id/i.test(sentence);
+      if (isUnavailableReply(sentence) || isPolite) {
+        kept.push(sentence);
+        continue;
+      }
+      break;
+    }
+    return kept.join(' ').trim();
+  }
+
   function normalizeStore(data) {
     var sessions = data.sessions.filter(function (session) {
       return session && typeof session === 'object';
@@ -261,10 +803,13 @@ var fallback = [
       messages = messages.filter(function (message) {
         return message && message.content && (message.role === 'user' || message.role === 'bot');
       }).map(function (message) {
+        var unavailable = message.role === 'bot' && isUnavailableReply(message.content);
         return {
           role: message.role,
-          content: String(message.content),
-          sources: Array.isArray(message.sources) ? message.sources : [],
+          content: unavailable ? trimUnavailableReply(String(message.content)) : String(message.content),
+          sources: unavailable ? [] : (Array.isArray(message.sources) ? message.sources : []),
+          chart: unavailable ? null : normalizeChart(message.chart),
+          kondef: unavailable ? null : normalizeKondef(message.kondef),
           at: Number(message.at) || now()
         };
       });
@@ -277,7 +822,7 @@ var fallback = [
       }
       return {
         id: String(session.id || uid()),
-        title: String(session.title || (firstUser ? titleFrom(firstUser.content) : 'Percakapan baru')),
+        title: firstUser ? titleFrom(firstUser.content) : 'Percakapan baru',
         createdAt: Number(session.createdAt) || now(),
         updatedAt: Number(session.updatedAt) || now(),
         messages: messages
@@ -326,7 +871,7 @@ state.store.sessions = state.store.sessions.slice(0, 30);
       messages: []
     };
     if (greeting) {
-      session.messages.push({ role: 'bot', content: greeting, sources: [], at: now() });
+      session.messages.push({ role: 'bot', content: greeting, sources: [], chart: null, kondef: null, at: now() });
     }
     state.store.sessions.unshift(session);
     state.store.activeId = session.id;
@@ -429,7 +974,7 @@ state.store.sessions = state.store.sessions.slice(0, 30);
       button.setAttribute('aria-label', item.prompt);
       button.innerHTML =
         '<span class="quick-icon" aria-hidden="true">' + (ICONS[item.icon] || ICONS.chart) + '</span>' +
-        '<span class="quick-copy"><strong>' + escapeHtml(item.label) + '</strong><small>' + escapeHtml(item.hint) + '</small></span>' +
+        '<span class="quick-copy"><strong>' + escapeHtml(item.label) + '</strong></span>' +
         '<span class="quick-arrow" aria-hidden="true">' + ICONS.arrow + '</span>';
       button.addEventListener('click', function () {
         send(item.prompt);
@@ -457,9 +1002,13 @@ state.store.sessions = state.store.sessions.slice(0, 30);
       return b.updatedAt - a.updatedAt;
     });
     if (!sessions.length) {
-      var empty = document.createElement('p');
+      var empty = document.createElement('div');
       empty.className = 'history-empty';
-      empty.textContent = 'Belum ada riwayat percakapan.';
+      empty.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12Z"/>' +
+        '<path d="M8.5 12h.01M12.5 12h.01M16.5 12h.01"/></svg>' +
+        '<span>Belum ada riwayat percakapan.<small>Mulai percakapan baru untuk menyimpannya di sini.</small></span>';
       container.appendChild(empty);
       return;
     }
@@ -469,16 +1018,32 @@ state.store.sessions = state.store.sessions.slice(0, 30);
       var main = document.createElement('button');
       main.type = 'button';
       main.className = 'h-main';
-      main.innerHTML = '<strong>' + escapeHtml(session.title) + '</strong><small>' +
-        escapeHtml(truncate(stripText(previewText(session)), 62)) + ' â€¢ ' +
-        escapeHtml(relativeTime(session.updatedAt)) + '</small>';
+      main.setAttribute('aria-label', 'Buka percakapan: ' + (session.title || 'Percakapan baru'));
+      main.setAttribute('title', session.title || '');
+
+      var titleEl = document.createElement('strong');
+      titleEl.className = 'h-title';
+      titleEl.textContent = session.title || 'Percakapan baru';
+
+      var previewEl = document.createElement('small');
+      previewEl.className = 'h-preview';
+      previewEl.textContent = truncate(stripText(previewText(session)), 70);
+
+      var timeEl = document.createElement('span');
+      timeEl.className = 'h-time';
+      timeEl.textContent = relativeTime(session.updatedAt);
+
+      main.appendChild(titleEl);
+      main.appendChild(previewEl);
+      main.appendChild(timeEl);
       main.addEventListener('click', function () {
         openSession(session.id);
       });
       var remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'h-del';
-      remove.setAttribute('aria-label', 'Hapus percakapan');
+      remove.setAttribute('aria-label', 'Hapus percakapan ' + (session.title || ''));
+      remove.title = 'Hapus percakapan';
       remove.innerHTML = ICONS.trash;
       remove.addEventListener('click', function (event) {
         event.stopPropagation();
@@ -508,30 +1073,40 @@ state.store.sessions = state.store.sessions.slice(0, 30);
     if (scroller) scroller.scrollTop = scroller.scrollHeight;
   }
 
-  function addBotMessage(text, sources, timestamp) {
+  function scrollMessageToTop(element, offset) {
+    if (!element) return;
+    var scroller = chatView && !chatView.hidden ? chatView : homeView;
+    if (!scroller) return;
+    var gap = typeof offset === 'number' ? offset : 10;
+    var apply = function () {
+      var scrollerRect = scroller.getBoundingClientRect();
+      var elementRect = element.getBoundingClientRect();
+      var maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      var target = scroller.scrollTop + (elementRect.top - scrollerRect.top) - gap;
+      scroller.scrollTop = Math.max(0, Math.min(maxScroll, target));
+    };
+    apply();
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(apply);
+    }
+  }
+
+  function addBotMessage(text, chart, kondef, timestamp, alignTop) {
     var wrap = document.createElement('div');
     wrap.className = 'msg msg--bot';
-    var list = normalizeSources(sources);
-    var sourcesHtml = '';
-    if (list.length) {
-      sourcesHtml = '<div class="sources"><div class="sources-title">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
-        '<span>Sumber resmi</span></div>';
-      list.forEach(function (source) {
-        if (source.url) {
-          sourcesHtml += '<a href="' + escapeHtml(source.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(source.title) + '</a>';
-        } else {
-          sourcesHtml += '<span class="source-item">' + escapeHtml(source.title) + '</span>';
-        }
-      });
-      sourcesHtml += '</div>';
-    }
+    var chartHtml = renderChart(normalizeChart(chart));
+    var kondefHtml = renderKondef(normalizeKondef(kondef));
     wrap.innerHTML =
       '<div class="msg-avatar" aria-hidden="true">' + BOT_AVATAR + '</div>' +
-      '<div class="bubble">' + textToHtml(text) + sourcesHtml +
+      '<div class="bubble' + (chartHtml ? ' has-chart' : '') + '">' + chartHtml +
+      textToHtml(formatReplyDecimals(text)) + kondefHtml +
       '<div class="msg-meta"><span>' + formatTime(timestamp) + '</span></div></div>';
     chatMessages.appendChild(wrap);
-    scrollBottom();
+    if (alignTop) {
+      scrollMessageToTop(wrap, 10);
+    } else {
+      scrollBottom();
+    }
     return wrap;
   }
 
@@ -562,7 +1137,7 @@ state.store.sessions = state.store.sessions.slice(0, 30);
     var messages = session.messages || [];
     messages.forEach(function (message) {
       if (message.role === 'user') addUserMessage(message.content, message.at);
-      else addBotMessage(message.content, message.sources, message.at);
+      else addBotMessage(message.content, message.chart, message.kondef, message.at);
     });
     requestAnimationFrame(scrollBottom);
   }
@@ -609,7 +1184,7 @@ state.store.sessions = state.store.sessions.slice(0, 30);
   function startNewChat() {
     var active = getActive();
     if (active && !hasUserMessages(active)) {
-      active.messages = greeting ? [{ role: 'bot', content: greeting, sources: [], at: now() }] : [];
+      active.messages = greeting ? [{ role: 'bot', content: greeting, sources: [], chart: null, kondef: null, at: now() }] : [];
       active.title = 'Percakapan baru';
       active.updatedAt = now();
     } else {
@@ -723,7 +1298,7 @@ state.store.sessions = state.store.sessions.slice(0, 30);
 
     if (!webhookUrl) {
       typing.remove();
-      addBotMessage('Alamat webhook n8n belum diatur. Isi `webhookUrl` di `assets/js/config.js`.', [], now());
+      addBotMessage('Alamat webhook n8n belum diatur. Isi `webhookUrl` di `assets/js/config.js`.', null, null, now(), true);
       setBusy(false);
       return;
     }
@@ -766,17 +1341,21 @@ state.store.sessions = state.store.sessions.slice(0, 30);
         typing.remove();
         var reply = pickReply(data);
         if (!reply) reply = 'Maaf, saya belum bisa memproses jawaban saat ini. Silakan coba lagi.';
-        var sources = normalizeSources(pickSources(data));
+        var unavailable = isUnavailableReply(reply);
+        if (unavailable) reply = trimUnavailableReply(reply);
+        var sources = unavailable ? [] : normalizeSources(pickSources(data));
+        var chart = unavailable ? null : pickChart(data);
+        var kondef = unavailable ? null : pickKondef(data);
         var botTimestamp = now();
         var target = findSession(session.id);
         if (target) {
-          target.messages.push({ role: 'bot', content: reply, sources: sources, at: botTimestamp });
+          target.messages.push({ role: 'bot', content: reply, sources: sources, chart: chart, kondef: kondef, at: botTimestamp });
           target.updatedAt = botTimestamp;
           saveStore();
         }
         var active = getActive();
         if (active && active.id === session.id && !chatView.hidden) {
-          addBotMessage(reply, sources, botTimestamp);
+          addBotMessage(reply, chart, kondef, botTimestamp, true);
         }
         renderResume();
         renderHistory();
@@ -789,10 +1368,9 @@ state.store.sessions = state.store.sessions.slice(0, 30);
           : (error && error.name === 'AbortError'
             ? 'Permintaan melebihi batas waktu. Silakan coba lagi.'
             : 'Maaf, terjadi kendala koneksi ke server. Coba lagi beberapa saat lagi.');
-        var errorSources = serverReply && error && error.sources ? error.sources : [];
         var active = getActive();
         if (active && active.id === session.id && !chatView.hidden) {
-          addBotMessage(errorMessage, errorSources, now());
+          addBotMessage(errorMessage, null, null, now(), true);
         } else {
           toast(errorMessage);
         }
@@ -810,7 +1388,7 @@ state.store.sessions = state.store.sessions.slice(0, 30);
     document.body.setAttribute('data-theme', next);
     if (themeToggle) themeToggle.checked = next === 'dark';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#1A120B' : '#FFF7EE');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#17110D' : '#FF540C');
     try {
       localStorage.setItem('sista-theme', next);
     } catch (error) {
@@ -818,7 +1396,12 @@ state.store.sessions = state.store.sessions.slice(0, 30);
   }
 
   function initTheme() {
-    applyTheme('light');
+    var saved = '';
+    try {
+      saved = localStorage.getItem('sista-theme') || '';
+    } catch (error) {
+    }
+    applyTheme(saved === 'dark' ? 'dark' : 'light');
   }
 
   function toast(message) {
@@ -833,6 +1416,14 @@ state.store.sessions = state.store.sessions.slice(0, 30);
 
 function initSpeech() {
     if (!micBtn) return;
+    if (window.isSecureContext === false) {
+      micBtn.classList.add('is-secure-blocked');
+      micBtn.title = 'Mic hanya aktif di HTTPS atau http://localhost / http://127.0.0.1';
+      micBtn.addEventListener('click', function () {
+        toast('Mic hanya aktif di HTTPS atau http://localhost / http://127.0.0.1. Alamat ' + location.host + ' belum dianggap aman oleh browser.');
+      });
+      return;
+    }
     var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) {
       micBtn.addEventListener('click', function () {
@@ -858,7 +1449,7 @@ function initSpeech() {
     }
 
     function secureContextMessage() {
-      return 'Mic memerlukan HTTPS atau localhost. Buka lewat https://... atau http://127.0.0.1:8080/chatbot-bps/.';
+      return 'Mic memerlukan HTTPS atau localhost. Buka lewat https://... atau http://localhost/chatbot-bps/.';
     }
 
     recognition.onstart = function () {

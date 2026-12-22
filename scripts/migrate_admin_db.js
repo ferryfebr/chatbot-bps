@@ -1,8 +1,9 @@
 'use strict';
 
+const { slug, replyVariants, yearList, monthList } = require('../lib/ids');
+const comparison = require('../lib/comparison');
 const fs = require('fs');
 const path = require('path');
-const { slug, replyVariants, yearList, monthList } = require('../lib/ids');
 
 const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 if (!url) {
@@ -85,6 +86,35 @@ async function createSchema() {
     detail TEXT
   )`;
 
+  await sql`CREATE TABLE IF NOT EXISTS perbandingan_sulteng (
+    key TEXT NOT NULL,
+    tahun INTEGER NOT NULL,
+    bulan INTEGER NOT NULL DEFAULT 0,
+    topik TEXT NOT NULL DEFAULT '',
+    indikator TEXT NOT NULL,
+    banggai DOUBLE PRECISION,
+    sulawesi_tengah DOUBLE PRECISION,
+    satuan TEXT NOT NULL DEFAULT '',
+    catatan TEXT NOT NULL DEFAULT '',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (key, tahun, bulan)
+  )`;
+  await sql`ALTER TABLE perbandingan_sulteng ADD COLUMN IF NOT EXISTS bulan INTEGER NOT NULL DEFAULT 0`;
+  await sql`DO $$
+  DECLARE pk_name text;
+  BEGIN
+    SELECT conname INTO pk_name FROM pg_constraint
+    WHERE conrelid = 'perbandingan_sulteng'::regclass AND contype = 'p';
+    IF pk_name IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM pg_constraint c
+      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
+      WHERE c.conrelid = 'perbandingan_sulteng'::regclass AND c.contype = 'p' AND a.attname = 'bulan'
+    ) THEN
+      EXECUTE format('ALTER TABLE perbandingan_sulteng DROP CONSTRAINT %I', pk_name);
+      ALTER TABLE perbandingan_sulteng ADD PRIMARY KEY (key, tahun, bulan);
+    END IF;
+  END $$`;
+
   await sql`CREATE TABLE IF NOT EXISTS login_attempts (
     ip TEXT NOT NULL,
     at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -94,6 +124,7 @@ async function createSchema() {
   await sql`CREATE INDEX IF NOT EXISTS idx_templates_status ON templates(status)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_statistik_status_topik ON statistik_manual(status, topik)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_statistik_hash ON statistik_manual(hash)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_perbandingan_sulteng_key ON perbandingan_sulteng(key)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_audit_at ON audit_log(at DESC)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_login_attempts_at ON login_attempts(at)`;
 }
@@ -200,13 +231,51 @@ async function seedStatistik() {
   console.log('Statistik manual: ' + inserted + ' baris baru dari ' + items.length + ' item JSON.');
 }
 
+async function seedComparison() {
+  const file = path.join(dataDir, 'perbandingan_sulteng.csv');
+  let raw = '';
+  try {
+    raw = fs.readFileSync(file, 'utf8');
+  } catch (error) {
+    console.log('Perbandingan Sulteng: file data/perbandingan_sulteng.csv tidak ada, dilewati.');
+    return;
+  }
+  let parsed;
+  try {
+    parsed = comparison.normalizeCsvText(raw);
+  } catch (error) {
+    console.log('Perbandingan Sulteng: ' + (error && error.message ? error.message : 'CSV tidak terbaca') + ', dilewati.');
+    return;
+  }
+  const incoming = {};
+  parsed.rows.forEach((row) => {
+    const month = Number(row.bulan) >= 1 && Number(row.bulan) <= 12 ? Math.trunc(Number(row.bulan)) : 0;
+    incoming[String(row.key) + '|' + Number(row.tahun) + '|' + month] = row;
+  });
+  let inserted = 0;
+  for (const row of Object.values(incoming)) {
+    const month = Number(row.bulan) >= 1 && Number(row.bulan) <= 12 ? Math.trunc(Number(row.bulan)) : 0;
+    const result = await sql`INSERT INTO perbandingan_sulteng
+      (key, topik, indikator, tahun, bulan, banggai, sulawesi_tengah, satuan, catatan)
+      VALUES (${row.key}, ${row.topik || ''}, ${row.indikator}, ${Number(row.tahun)}, ${month},
+        ${row.banggai === null || row.banggai === undefined ? null : Number(row.banggai)},
+        ${row.sulawesi_tengah === null || row.sulawesi_tengah === undefined ? null : Number(row.sulawesi_tengah)},
+        ${row.satuan || ''}, ${row.catatan || ''})
+      ON CONFLICT (key, tahun, bulan) DO NOTHING
+      RETURNING key`;
+    if (result.length) inserted += 1;
+  }
+  console.log('Perbandingan Sulteng: ' + inserted + ' baris baru dari ' + Object.keys(incoming).length + ' baris CSV.');
+}
+
 async function printCounts() {
   const rows = await sql`SELECT
     (SELECT COUNT(*)::int FROM glosarium) AS glosarium,
     (SELECT COUNT(*)::int FROM templates) AS templates,
-    (SELECT COUNT(*)::int FROM statistik_manual) AS statistik_manual`;
+    (SELECT COUNT(*)::int FROM statistik_manual) AS statistik_manual,
+    (SELECT COUNT(*)::int FROM perbandingan_sulteng) AS perbandingan_sulteng`;
   const row = rows[0] || {};
-  console.log('Total baris -> glosarium: ' + row.glosarium + ', templates: ' + row.templates + ', statistik_manual: ' + row.statistik_manual);
+  console.log('Total baris -> glosarium: ' + row.glosarium + ', templates: ' + row.templates + ', statistik_manual: ' + row.statistik_manual + ', perbandingan_sulteng: ' + row.perbandingan_sulteng);
 }
 
 (async () => {
@@ -217,6 +286,7 @@ async function printCounts() {
     await seedGlosarium();
     await seedTemplates();
     await seedStatistik();
+    await seedComparison();
     await printCounts();
     console.log('Selesai.');
   } catch (error) {

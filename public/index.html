@@ -7,24 +7,30 @@
   <meta name="theme-color" content="#FF540C">
   <title>SISTA — Asisten Statistik BPS Kabupaten Banggai</title>
 
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/maskot-kepala-64.png?v=2" type="image/png">
+  <link rel="preload" href="assets/fonts/poppins-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/poppins-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/loading-mascot.webp?v=2" as="image" type="image/webp">
 
-  <link rel="stylesheet" href="assets/css/sista/variables.css">
-  <link rel="stylesheet" href="assets/css/sista/layout.css">
-  <link rel="stylesheet" href="assets/css/sista/components.css">
-  <link rel="stylesheet" href="assets/css/sista/integration.css?v=2">
+  <link rel="stylesheet" href="assets/css/sista/fonts.css?v=1">
+  <link rel="stylesheet" href="assets/css/sista/variables.css?v=5">
+  <link rel="stylesheet" href="assets/css/sista/layout.css?v=5">
+  <link rel="stylesheet" href="assets/css/sista/components.css?v=3">
+  <link rel="stylesheet" href="assets/css/sista/integration.css?v=19">
 </head>
 <body data-theme="light">
+  <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite" aria-label="Memuat SISTA">
+    <img class="loading-screen__gif" src="assets/loading-mascot.webp?v=2" alt="SISTA sedang bersiap" width="180" height="180" fetchpriority="high" onerror="this.onerror=null;this.src='assets/loading-mascot-static.png?v=2';">
+    <div class="loading-screen__bar" aria-hidden="true"><span></span></div>
+  </div>
+
   <div class="app" id="app">
     <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
     <aside class="sidebar" id="sidebar" aria-label="Navigasi dan riwayat percakapan">
       <header class="sidebar__brand">
         <div class="sidebar__avatar">
-          <img class="sidebar__avatar-img" src="assets/maskot-kepala.png" alt="Logo SISTA" width="56" height="56">
+          <img class="sidebar__avatar-img" src="assets/maskot-kepala-128.png?v=2" alt="Logo SISTA" width="56" height="56" decoding="async">
         </div>
         <div class="sidebar__brand-text">
           <p class="sidebar__name">SISTA</p>
@@ -45,9 +51,12 @@
 
       <button type="button" class="sidebar__new-chat" id="desktopNewChatBtn">Percakapan Baru</button>
 
-      <nav class="sidebar__history" aria-label="Riwayat percakapan">
-        <div class="history" id="desktopHistoryList"></div>
-      </nav>
+      <div class="sidebar__history-wrap">
+        <p class="sidebar__history-title">Riwayat Percakapan</p>
+        <nav class="sidebar__history" aria-label="Riwayat percakapan">
+          <div class="history" id="desktopHistoryList"></div>
+        </nav>
+      </div>
 
       <footer class="sidebar__footer">
         <button type="button" class="sidebar__settings" id="desktopSettingsBtn" aria-label="Pengaturan">
@@ -109,7 +118,7 @@
             </svg>
           </div>
           <div class="hero__text">
-            <h2 class="hero__title" id="hero-title">Halo, saya <span class="hero__brand">SISTA</span>!</h2>
+            <h2 class="hero__title" id="hero-title">Halo, saya <span class="hero__brand">SISTA</span></h2>
             <p class="hero__desc">Asisten statistik BPS Kabupaten Banggai. Tanyakan data kependudukan, inflasi, kemiskinan, PDRB, dan layanan statistik lainnya.</p>
           </div>
         </section>
@@ -226,6 +235,16 @@
             </svg>
           </button>
         </div>
+        <div class="setting-row">
+          <div class="setting-row__copy">
+            <strong>Mode Malam</strong>
+            <small>Tampilan gelap yang nyaman untuk mata</small>
+          </div>
+          <label class="switch" title="Mode Malam">
+            <input type="checkbox" id="themeToggle" aria-label="Aktifkan mode malam">
+            <span aria-hidden="true"></span>
+          </label>
+        </div>
         <button class="danger-btn" id="clearHistoryBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 7h16M9 7V4.5h6V7m-8 0 .8 12.5h8.4L17 7M10 11v5M14 11v5"/>
@@ -242,11 +261,11 @@
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>
 
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/chat.js?v=2"></script>
-  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/config.js?v=2"></script>
+  <script src="assets/js/chat.js?v=14"></script>
+  <script src="assets/js/shell.js?v=5"></script>
   <script src="assets/js/vendor/three.min.js" defer></script>
-  <script src="assets/maskot/sista-mascot.js" defer></script>
-  <script src="assets/js/mascot.js" defer></script>
+  <script src="assets/maskot/sista-mascot.js?v=4" defer></script>
+  <script src="assets/js/mascot.js?v=2" defer></script>
 </body>
 </html>

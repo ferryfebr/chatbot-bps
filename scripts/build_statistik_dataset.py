@@ -7,6 +7,17 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import importlib.util
+
+_REQUIRED_MODULES = ["pandas", "openpyxl", "xlrd", "pypdf"]
+_missing = [name for name in _REQUIRED_MODULES if importlib.util.find_spec(name) is None]
+if _missing:
+    print(
+        "Dependensi Python belum lengkap: " + ", ".join(_missing)
+        + ". Jalankan: pip install pandas openpyxl xlrd pypdf. Dataset lama tidak diubah."
+    )
+    raise SystemExit(2)
+
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -295,6 +306,11 @@ def main() -> None:
                 documents.append(document)
         except Exception as exc:
             errors.append({"file": relative_source(path), "error": str(exc)})
+
+    if errors and len(documents) < 10:
+        print("Gagal membangun dataset (terlalu banyak error). Dataset lama tidak ditimpa.")
+        print(json.dumps(errors[:5], ensure_ascii=False))
+        raise SystemExit(3)
 
     documents.sort(key=lambda item: (item["topik"], item["file"], item["sheet"]))
     payload = {

@@ -398,6 +398,8 @@ Frontend tidak tergantung pada pilihan ini. Selama node mengembalikan `reply`, U
 ## 7. Fitur frontend yang sudah aktif
 
 - Aplikasi chat SISTA standalone, mobile-first, dengan bingkai HP di desktop.
+- Jawaban baru tampil mulai dari **awal jawaban** (grafik/kartu terlihat lebih dulu, bukan langsung ke bagian paling bawah).
+- Jika data yang ditanyakan belum tersedia, balasan tidak menampilkan grafik, definisi, atau data lain yang tidak ditanyakan.
 - Beranda dengan maskot, sapaan, dan lima kartu pertanyaan cepat.
 - Kirim pesan via Enter / tombol kirim, typing indicator, dan kartu sumber resmi.
 - Riwayat multi-percakapan di localStorage: New Chat, lanjutkan percakapan, buka/hapus riwayat.
@@ -407,3 +409,44 @@ Frontend tidak tergantung pada pilihan ini. Selama node mengembalikan `reply`, U
 - Jika webhook gagal/timeout, muncul pesan kendala koneksi tanpa menyimpan pesan error ke riwayat.
 
 Ubah `webhookUrl`, `greeting`, dan `quickPrompts` di `config.js`.
+
+---
+
+## 8. Panel admin & upload data otomatis
+
+Buka `/admin.html` lalu login sebagai admin. Semua data yang diunggah lewat panel **langsung terbaca** tanpa rebuild/restart:
+
+- **Statistik RAG** — unggah dokumen dataset tambahan (CSV/TSV/TXT/XLSX/XLS/PDF). Dokumen approved otomatis dipakai retrieval, katalog, dan grafik. Bisa juga mengedit dokumen `indikator makro` untuk memperbarui data makro tahunan.
+- **Perbandingan Sulteng** — unggah file CSV/XLSX berisi data Provinsi Sulawesi Tengah (kolom wajib: `indikator`, `tahun`, `sulawesi_tengah`; opsional: `topik`, `bulan`, `banggai`, `satuan`, `catatan`). Mode **Gabung / perbarui** menambahkan tahun baru tanpa menghapus data lama. File Excel BPS **Inflasi (2022=100)** juga bisa diunggah langsung dan otomatis dibaca sebagai data inflasi bulanan M-to-M + tahunan. Grafik, catatan perbandingan/selisih, dan jawaban AI otomatis ikut memakai data provinsi.
+
+Panduan lengkap data pembanding ada di `README-PERBANDINGAN-SULTENG.md`.
+
+Untuk versi Vercel/serverless, jalankan `npm run db:migrate` sekali setelah deploy agar tabel `perbandingan_sulteng` tersedia untuk upload dari panel admin.
+
+---
+
+## 9. Alur publish data dari panel admin (Cloudflare) ke GitHub & online
+
+Ya, bisa. Panel admin di link Cloudflare (tunnel ke Laragon lokal) menyimpan data langsung ke file repo di folder `data/`:
+
+- `data/statistik_manual.json` — dokumen upload Statistik RAG & edit `indikator makro`
+- `data/perbandingan_sulteng.csv` + `data/perbandingan_sulteng.json` — data pembanding Sulawesi Tengah
+- `data/glosarium.json`, `data/template.json` — glosarium & template
+
+Setelah data diisi lewat panel admin Cloudflare:
+
+```powershell
+cd C:\laragon\www\chatbot-bps
+git status
+git add -A
+git commit -m "Update data SISTA"
+git push origin HEAD
+```
+
+Lalu deploy/online-kan lagi di server atau domain yang sudah ada (Vercel otomatis deploy dari GitHub; server lain cukup pull/deploy ulang). Data di folder `data/` ikut terkirim dan langsung dipakai.
+
+Catatan:
+- Versi Vercel membaca `data/statistik_manual.json` dari repo selama `ENABLE_DB_STATISTIK` tidak diisi `true`.
+- Data perbandingan Sulteng dari repo digabung dengan database; baris repo yang lebih baru menang setelah deploy.
+- Jangan commit `storage/`, `.env`, atau file backup; semuanya sudah di-ignore.
+- Link Cloudflare hanya untuk mengakses panel admin di komputer lokal; data tersimpan di disk lokal sampai di-push ke GitHub.
