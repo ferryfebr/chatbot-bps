@@ -1554,10 +1554,10 @@ body[data-theme="dark"] {
 }
 
 .sidebar__new-chat {
-  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border: 2px solid rgba(255, 255, 255, 0.96);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(255, 251, 247, 0.88));
   color: var(--orange-deep);
-  box-shadow: 0 12px 28px -14px rgba(70, 22, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: 0 14px 30px -14px rgba(70, 22, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -2130,10 +2130,10 @@ body[data-theme="dark"] .sidebar::before {
 }
 
 body[data-theme="dark"] .sidebar__new-chat {
-  border-color: rgba(255, 255, 255, 0.20);
+  border-color: rgba(255, 255, 255, 0.30);
   background: linear-gradient(135deg, var(--orange-light) 0%, var(--orange) 55%, var(--orange-deep) 100%);
   color: #1C130D;
-  box-shadow: 0 14px 30px -14px rgba(242, 106, 54, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  box-shadow: 0 16px 34px -14px rgba(242, 106, 54, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 body[data-theme="dark"] .sidebar__new-chat:hover {
